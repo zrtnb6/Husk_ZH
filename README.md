@@ -38,7 +38,7 @@ JIT 是前提：iOS 只允许「被调试的进程」运行自己写出的代码
 
 除此之外，本分支保留了两项便利改动：
 
-- **内置开发者磁盘映像（DDI）**：上游的 StikJIT 会在首次配置时从 GitHub 现下 DDI（约 16 MB），网络受限时常见 `Failed to download Developer Disk Image` / TLS 报错。本分支在构建期把整份 `Xcode_iOS_DDI_Cryptex` 随 App 打包进 JIT 助手，首次运行自动铺进缓存，**挂载 DDI 全程离线**；构建流程带断言，校验这 5 个文件与上游逐字节一致。`Reset Developer Disk Image` 照常可用。
+- **内置开发者磁盘映像（DDI）**：上游的 StikJIT 会在首次配置时从 GitHub 现下 DDI（约 18 MB），网络受限时常见 `Failed to download Developer Disk Image` / TLS 报错。本分支在构建期把整份 `Xcode_iOS_DDI_Cryptex` 随 App 打包进 JIT 助手，首次运行自动铺进缓存，**挂载 DDI 全程离线**；构建流程会校验这 5 个文件与下载时逐字节一致。`Reset Developer Disk Image` 照常可用。
 - **云端构建未签名 IPA**：`.github/workflows/build-ipa.yml` 在 GitHub Actions 上交叉编译并打包，产出未签名 `Husk.ipa` / `Husk.tipa`，用 SideStore / AltStore / TrollStore 自签安装。
 
 ## 安装

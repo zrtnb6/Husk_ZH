@@ -167,11 +167,12 @@ jobs:
           unzip -l build/Husk.ipa | head -40
 
           # The point of this build is that the helper carries the DDI, so the
-          # first mount is offline. Assert the exact sizes: the image is mounted
-          # as a unit, and Xcode silently rewrites a .plist it copies as an
-          # ordinary resource (BuildManifest.plist went 804,946 -> 140,960
-          # that way). A folder reference keeps all five intact; anything else
-          # should fail here rather than on the phone.
+          # first mount is offline. The image is mounted as a unit, and Xcode
+          # silently rewrites a .plist it copies as an ordinary resource
+          # (BuildManifest.plist went 804,946 -> 140,960 that way), so compare
+          # every file against the bytes the fetch step actually downloaded. A
+          # folder reference keeps all five intact; anything else should fail
+          # here rather than on the phone.
           LIST=/tmp/ipa-listing.txt
           unzip -l build/Husk.ipa > "$LIST"
           echo "--- bundled DDI in the helper ---"
@@ -179,25 +180,28 @@ jobs:
             echo "::error::the JIT helper is missing the bundled Developer Disk Image"
             exit 1
           }
-          # unzip -l prints the full archive path, so match the tail of the line
-          # rather than the whole last field, and anchor it so Image.dmg does
-          # not answer for Image.dmg.trustcache.
-          check() {
-            local got
-            got=$(awk -v name="$1" \
+          # Sizes come from the fetch step, not from this file: the image the
+          # DDI comes from is updated with Apple's releases, and a pinned number
+          # here failed the build the first time upstream replaced one. The
+          # point of the check is that the helper carries the *same* bytes the
+          # fetch step downloaded, whatever those are.
+          if [ ! -f build/ddi-sizes.txt ]; then
+            echo "::error::the fetch step left no size record"
+            exit 1
+          fi
+          while read -r name want; do
+            [ -n "$name" ] || continue
+            # unzip -l prints the whole archive path, so match its tail and
+            # anchor it, or Image.dmg answers for Image.dmg.trustcache.
+            got=$(awk -v name="$name" \
                      '$0 ~ ("HuskJITHelper[.]appex/DDI/" name "$") { print $1 }' \
                      "$LIST" | head -1)
-            if [ "$got" != "$2" ]; then
-              echo "::error::$1 is ${got:-absent} bytes in the helper, expected $2"
+            if [ "$got" != "$want" ]; then
+              echo "::error::$name is ${got:-absent} bytes in the helper, expected $want"
               exit 1
             fi
-            echo "  ok  $1 = $got bytes"
-          }
-          check Image.dmg 15895040
-          check BuildManifest.plist 804946
-          check Image.dmg.trustcache 1895
-          check Image.dmg.cryptex_info 430
-          check Image.dmg.root_hash 229
+            echo "  ok  $name = $got bytes"
+          done < build/ddi-sizes.txt
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
