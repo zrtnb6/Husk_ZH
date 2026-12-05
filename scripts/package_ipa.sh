@@ -54,9 +54,43 @@ fi
 # and nothing was regenerating it. A new file was therefore silently absent from
 # the target, and the only symptom was "cannot find X in scope" for a type that
 # is plainly right there on disk.
+# The PS4 layer is optional in practice, even though project.yml embeds it
+# unconditionally. scripts/build_ps4_ios.sh builds it from two trees that are
+# not in this repository and not public (Bachata-S4 branch husk, husk-fex
+# branch husk-fex), so a checkout without them has no libhuskps4.dylib -- and
+# xcodegen then fails the whole build with "the file libhuskps4.dylib couldn't
+# be opened". Dropping the embed entry leaves the app's own PS4 page intact: it
+# looks the dylib up by path (PS4Store.moduleURL) and says it is not in this
+# build. Nothing links against it, so nothing else changes.
+SPEC=project.yml
+if [ ! -f "$HUSK_ROOT/build/ios-arm64/lib/libhuskps4.dylib" ]; then
+    echo "==> no libhuskps4.dylib; generating the project without the PS4 layer"
+    SPEC=project-nops4.yml
+    python3 - "$HUSK_ROOT/src/app/project.yml" "$HUSK_ROOT/src/app/$SPEC" <<'PYEOF'
+import sys
+src, dst = sys.argv[1], sys.argv[2]
+out = []
+lines = open(src, encoding="utf-8").read().splitlines(True)
+i = 0
+while i < len(lines):
+    if "libhuskps4.dylib" in lines[i]:
+        # Drop the entry, the three sub-keys under it, and the comment lines
+        # directly above it that explain it.
+        while out and out[-1].lstrip().startswith("#"):
+            out.pop()
+        i += 1
+        while i < len(lines) and lines[i].lstrip().startswith(("embed:", "codeSign:", "link:")):
+            i += 1
+        continue
+    out.append(lines[i])
+    i += 1
+open(dst, "w", encoding="utf-8").writelines(out)
+PYEOF
+fi
+
 if command -v xcodegen >/dev/null 2>&1; then
-    echo "==> regenerating the project from project.yml"
-    (cd "$HUSK_ROOT/src/app" && xcodegen generate --quiet)
+    echo "==> regenerating the project from $SPEC"
+    (cd "$HUSK_ROOT/src/app" && xcodegen generate --spec "$SPEC" --quiet)
 else
     echo "==> xcodegen not installed; using the checked-in project as-is" >&2
 fi
@@ -137,7 +171,11 @@ fi
 # @rpath/libANGLE-shared.dylib". Everything else in this validation passed. A
 # check that covers one of two required libraries is a check that reports
 # success on a bundle that cannot launch.
-for lib in libqemu-aarch64-softmmu.dylib libANGLE-shared.dylib libhuskps4.dylib; do
+# libhuskps4.dylib is only checked when the build had one to embed: it comes
+# from two private trees, so an ordinary checkout has none.
+LIBS="libqemu-aarch64-softmmu.dylib libANGLE-shared.dylib"
+[ -f "$HUSK_ROOT/build/ios-arm64/lib/libhuskps4.dylib" ] && LIBS="$LIBS libhuskps4.dylib"
+for lib in $LIBS; do
     if [ ! -f "$APP/Frameworks/$lib" ]; then
         echo "  MISSING  Frameworks/$lib" >&2
         rc=1

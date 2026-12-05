@@ -53,7 +53,9 @@ cd Husk_ZH
 ./scripts/ci_build.sh build/Husk.ipa
 ```
 
-需要 macOS + Xcode 27（Swift 6.4+，随仓库分发的 `StikJIT.xcframework` 由它构建）、meson / ninja / xcodegen / qemu、Rust 的 `aarch64-apple-ios` target，以及 Metal toolchain（Xcode 26 起需单独下载）。直接跑 CI 更省事：推送 `main`，或在 Actions 页面手动触发。
+需要 macOS + Xcode 27（Swift 6.4+，随仓库分发的 `StikJIT.xcframework` 由它构建）、meson / ninja / xcodegen、Rust 的 `aarch64-apple-ios` target，以及 Metal toolchain（Xcode 26 起需单独下载，安装要管理员权限：`sudo xcodebuild -downloadComponent MetalToolchain`）。直接跑 CI 更省事：推送 `main`，或在 Actions 页面手动触发。
+
+**本仓库产出的 IPA 不含 PS4 层。** `libhuskps4.dylib` 由上游的两个私有仓库（Bachata-S4 的 `husk` 分支、husk-fex 的 `husk-fex` 分支）编译，公开环境拿不到；缺它时构建脚本会生成一份去掉该嵌入项的工程，App 照常构建，PS4 页面会显示「这个版本的 Husk 不含 PS4 层」。上游原版自带的 PS4 支持仍然存在于其发布的构建里。
 
 ## 上游同步
 

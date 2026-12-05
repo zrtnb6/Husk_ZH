@@ -29,3 +29,6 @@ third_party/gpu/
 # local notes and editor rules, never part of the repo
 /Husk_*.MD
 /.cursor/
+
+# Generated when the optional PS4 layer is absent (scripts/package_ipa.sh)
+src/app/project-nops4.yml
