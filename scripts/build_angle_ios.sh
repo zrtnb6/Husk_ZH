@@ -46,6 +46,16 @@ cd "$WK/Source/ThirdParty/ANGLE"
 # and Dopamine devices), and ANGLE is built to match.
 ALIASES="$GPU/angle-aliases.txt"
 
+# ENABLE_WEBGL_WEBGPU=NO is the third override, and it is not about this
+# app's options: WebKit now builds ANGLE's WebGPU backend (Dawn, over
+# Apple's private WebGPU.framework) for every ANGLE target. That framework
+# only exists in the macOS SDK, so an iphoneos link line that carries
+# "-weak_framework WebGPU" dies with "framework 'WebGPU' not found" -- and a
+# weak reference still needs the framework to exist at link time. Turning the
+# option off also excludes the wgpu/WGSL sources and the ANGLE_ENABLE_WGPU
+# define, which is what keeps them from being compiled against headers this
+# SDK does not have. Husk asks for the Metal backend and nothing else.
+
 angle_build () {
     # The alias flag has to reach xcodebuild as ONE argument. Written inline as
     # an unquoted ${1:+...} it word-splits at the space, xcodebuild sees a bare
@@ -66,6 +76,7 @@ angle_build () {
         WEBCORE_LIBRARY_DIR="/usr/local/lib" NORMAL_UMBRELLA_FRAMEWORKS_DIR="" \
         CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
         WK_AVAILABILITY_OVERLAY_FLAGS="" WK_AVAILABILITY_OVERLAY_SWIFT_FLAGS="" \
+        ENABLE_WEBGL_WEBGPU=NO \
         IPHONEOS_DEPLOYMENT_TARGET="15.5" \
         OTHER_CFLAGS='$(inherited) -Wno-unguarded-availability-new' \
         OTHER_CPLUSPLUSFLAGS='$(inherited) -Wno-unguarded-availability-new' \
