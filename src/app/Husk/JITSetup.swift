@@ -107,8 +107,7 @@ final class JITCoordinator: ObservableObject {
             case .vpn:
                 return "Husk couldn't reach this device. Connect LocalDevVPN, then try again."
             case .pairing:
-                return "This device closed the connection, which usually means it no longer accepts "
-                     + "Husk's pairing. Pair again, and check that LocalDevVPN is connected."
+                return "设备关闭了连接，通常意味着它不再接受 Husk 的配对。请重新配对，并确认 LocalDevVPN 已连接。"
             }
         }
     }
@@ -209,19 +208,19 @@ final class JITCoordinator: ObservableObject {
             } else if JITBootstrap.requestTrollStoreAttach() {
                 awaitTrollStore()
             } else {
-                error = "StikDebug is not installed. Install it, or set up Built-in StikJIT."
+                error = "未安装 StikDebug。请安装它，或配置内置 StikJIT。"
                 showSetup = true
             }
         case .trollStore:
             if JITBootstrap.requestTrollStoreAttach() {
                 awaitTrollStore()
             } else {
-                error = "TrollStore could not be opened. Install Husk through TrollStore, or choose another method."
+                error = "无法打开 TrollStore。请通过 TrollStore 安装 Husk，或换一种方式。"
                 showSetup = true
             }
         case .jailbreak:
             // Nothing to ask: a jailbreak marks an app as debugged as it opens, if it has been told to. Say what to turn on.
-            error = "Turn on Allow JIT in Apps in Dopamine's settings, then open Husk again."
+            error = "在 Dopamine 设置里打开“允许应用使用 JIT”，然后重新打开 Husk。"
             showSetup = true
         case .builtIn:
             guard HuskBuiltInJIT.isAvailable, hasPairing else {
@@ -238,20 +237,19 @@ final class JITCoordinator: ObservableObject {
     /// it never comes -- TrollStore only answers enable-jit once its URL Scheme setting is on.
     private func awaitTrollStore() {
         busy = true
-        status = "Waiting for TrollStore to enable JIT…"
+        status = "正在等待 TrollStore 开启 JIT…"
         log("waiting for TrollStore's attach")
         _ = Self.waitForDebugger(timeout: 60) { [weak self] attached in
             guard let self else { return }
             busy = false
             if attached {
-                status = "JIT is on."
+                status = "JIT 已开启。"
                 error = nil
                 attachGeneration += 1
                 log("TrollStore enabled JIT")
             } else {
                 status = nil
-                error = "TrollStore did not enable JIT. In TrollStore's Settings turn on URL Scheme, and make sure Husk was "
-                      + "installed through TrollStore (or is signed with get-task-allow)."
+                error = "TrollStore 没能开启 JIT。请在 TrollStore 设置里打开 URL Scheme，并确认 Husk 是通过 TrollStore 安装的（或带有 get-task-allow 签名）。"
                 log("TrollStore did not enable JIT within a minute")
                 showSetup = true
             }
@@ -262,19 +260,19 @@ final class JITCoordinator: ObservableObject {
     /// so watch CS_DEBUGGED the same way awaitTrollStore does.
     private func awaitStikDebug() {
         busy = true
-        status = "Waiting for StikDebug to attach…"
+        status = "正在等待 StikDebug 附加…"
         log("waiting for StikDebug's attach")
         _ = Self.waitForDebugger(timeout: 60) { [weak self] attached in
             guard let self else { return }
             busy = false
             if attached {
-                status = "JIT is on."
+                status = "JIT 已开启。"
                 error = nil
                 attachGeneration += 1
                 log("StikDebug attached")
             } else {
                 status = nil
-                error = "StikDebug did not attach within a minute. Make sure it's installed and try again."
+                error = "StikDebug 一分钟内没有附加。请确认已安装后重试。"
                 log("StikDebug did not attach within a minute")
                 showSetup = true
             }
@@ -288,7 +286,7 @@ final class JITCoordinator: ObservableObject {
             refreshPairingStatus()
             method = .builtIn
             prepared = false
-            status = "Pairing file imported."
+            status = "配对文件已导入。"
             error = nil
             log("pairing file imported")
         } catch {
@@ -302,7 +300,7 @@ final class JITCoordinator: ObservableObject {
         refreshPairingStatus()
         method = .builtIn
         prepared = false
-        status = "Paired on this device."
+        status = "已在本机配对。"
         error = nil
     }
 
@@ -312,7 +310,7 @@ final class JITCoordinator: ObservableObject {
         busy = true
         error = nil
         connectionProblem = nil
-        status = "Checking LocalDevVPN and the Developer Disk Image…"
+        status = "正在检查 LocalDevVPN 和开发者磁盘映像…"
         RemotePairingPortDiscovery.resolve { port in
             HuskBuiltInJIT.send(.prepare(pairingData: pairing, rsdPort: port)) { [weak self] result in
                 guard let self else { return }
@@ -336,14 +334,14 @@ final class JITCoordinator: ObservableObject {
     func enableBuiltIn() {
         guard let pairing = builtInPairing() else { return }
         guard let script = JITBootstrap.scriptBase64 else {
-            error = "Husk's JIT script is missing from this installation. Reinstall Husk."
+            error = "这个安装里缺少 Husk 的 JIT 脚本。请重装 Husk。"
             return
         }
 
         busy = true
         error = nil
         connectionProblem = nil
-        status = "Starting Husk's JIT helper…"
+        status = "正在启动 Husk 的 JIT 助手…"
         log("enabling JIT with the built-in helper")
         var readiness: Timer?
         var finished = false
@@ -358,7 +356,7 @@ final class JITCoordinator: ObservableObject {
                 log("built-in JIT failed: \(failure)")
                 showSetup = true
             } else {
-                status = "JIT is on."
+                status = "JIT 已开启。"
                 error = nil
                 attachGeneration += 1
                 log("built-in helper attached")
@@ -369,10 +367,9 @@ final class JITCoordinator: ObservableObject {
             HuskBuiltInJIT.send(
                 .enable(targetPID: getpid(), pairingData: pairing, scriptBase64: script, rsdPort: port),
                 started: { [weak self] in
-                    self?.status = "Waiting for the helper to attach…"
+                    self?.status = "正在等待助手附加…"
                     readiness = Self.waitForDebugger { attached in
-                        finish(attached ? nil : "The helper did not attach within 90 seconds. "
-                                              + "Check that LocalDevVPN is connected, then try again.")
+                        finish(attached ? nil : "助手在 90 秒内没能附加。请确认 LocalDevVPN 已连接，然后重试。")
                     }
                 },
                 completion: { [weak self] result in
@@ -394,7 +391,7 @@ final class JITCoordinator: ObservableObject {
     func resetDDI() {
         busy = true
         error = nil
-        status = "Resetting the Developer Disk Image cache…"
+        status = "正在重置开发者磁盘映像缓存…"
         HuskBuiltInJIT.send(.resetDDI) { [weak self] result in
             guard let self else { return }
             busy = false
@@ -416,7 +413,7 @@ final class JITCoordinator: ObservableObject {
             return nil
         }
         guard let pairing = try? JITPairingFileStore.data() else {
-            error = "Pair this device or import its pairing file first."
+            error = "请先在本机配对，或先导入它的配对文件。"
             return nil
         }
         return pairing
@@ -426,7 +423,27 @@ final class JITCoordinator: ObservableObject {
     /// explanation (the helper's own message is already in the log).
     private func helperFailure(_ message: String) -> String {
         connectionProblem = ConnectionProblem(helperMessage: message)
-        return connectionProblem?.message ?? message
+        return connectionProblem?.message ?? Self.translatedHelperMessage(message)
+    }
+
+    /// StikJIT 自身抛出的错误是英文，而 Husk 会原样显示，所以装机时真会撞上的那几条
+    /// 在这里换成中文。最长匹配优先——带冒号的那条把冒号一起吃掉，整句读起来才不像
+    /// 中文里嵌了一段英文标点。匹配不到的照原样透传。
+    private static let helperMessageTranslations: [(String, String)] = [
+        ("Failed to download Developer Disk Image: ", "下载开发者磁盘映像失败："),
+        ("Failed to download Developer Disk Image", "下载开发者磁盘映像失败"),
+        ("DDI cryptex assets could not be loaded from ",
+         "无法从以下位置载入开发者磁盘映像的 cryptex 资源："),
+        ("The bundled JIT script could not be loaded from the StikJIT framework.",
+         "无法从 StikJIT 框架中载入内置的 JIT 脚本。"),
+    ]
+
+    private static func translatedHelperMessage(_ message: String) -> String {
+        for (english, chinese) in helperMessageTranslations
+        where message.contains(english) {
+            return message.replacingOccurrences(of: english, with: chinese)
+        }
+        return message
     }
 
     /// Polls CS_DEBUGGED until it is set or `timeout` passes.
