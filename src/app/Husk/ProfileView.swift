@@ -19,8 +19,13 @@ struct ProfileView: View {
             .background(Console.page.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } }
-                if account.signedIn {
-                    ToolbarItem(placement: .primaryAction) {
+                // The condition sits inside the item, not around it: a conditional
+                // ToolbarContent needs buildIf, which the iOS 26.5 SDK annotates as
+                // iOS 16+ -- and this app deploys to 15.5 for TrollStore and
+                // Dopamine devices. ViewBuilder.buildIf has no such floor, and an
+                // item that renders nothing is simply not shown.
+                ToolbarItem(placement: .primaryAction) {
+                    if account.signedIn {
                         Menu {
                             Button { editing = true } label: { Label("编辑资料", systemImage: "pencil") }
                             if let u = account.user {
