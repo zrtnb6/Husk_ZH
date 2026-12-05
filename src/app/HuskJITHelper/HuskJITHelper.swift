@@ -108,10 +108,15 @@ private enum HuskJITWork {
             ("Image.dmg.trustcache", paths.trustcachePath),
         ]
 
-        // The bundle copy is flat, so the plain name is the whole path to it.
+        // The five files ship as a folder reference, so they sit in DDI/ under
+        // the bundle root. A flat copy is still accepted, for a build that
+        // predates the folder reference or ships them at the root.
+        let bundle = Bundle.main.bundleURL
         var seeded = 0
         for (name, destination) in wanted {
-            let source = Bundle.main.bundleURL.appendingPathComponent(name)
+            let inFolder = bundle.appendingPathComponent("DDI").appendingPathComponent(name)
+            let source = FileManager.default.fileExists(atPath: inFolder.path)
+                ? inFolder : bundle.appendingPathComponent(name)
             guard manager.fileExists(atPath: source.path) else { continue }
             let target = URL(fileURLWithPath: destination)
             try? manager.createDirectory(at: target.deletingLastPathComponent(),

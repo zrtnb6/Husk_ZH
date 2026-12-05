@@ -278,11 +278,14 @@ targets:
         excludes:
           - "Resources/**"
       # The Developer Disk Image the helper mounts before attaching, fetched by
-      # scripts/fetch_ddi.sh. Copied flat into the bundle -- not as a folder
-      # reference -- so Bundle.url(forResource:) finds it at the bundle root,
-      # the way StikJIT's own script lookup has to.
+      # scripts/fetch_ddi.sh. A folder reference, so it lands as DDI/ and
+      # byte-for-byte as downloaded: copied as ordinary resources, Xcode
+      # rewrites BuildManifest.plist on the way in and the image stops matching
+      # the one StikJIT prepared. HuskJITHelper reads the five files from DDI/
+      # (fetch_ddi.sh's verify step asserts their sizes there).
       - path: HuskJITHelper/Resources/DDI
         buildPhase: resources
+        type: folder
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(HUSK_BUNDLE_IDENTIFIER).JITHelper
