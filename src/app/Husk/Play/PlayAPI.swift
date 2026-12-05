@@ -89,8 +89,8 @@ enum PlayAPI {
 
         // The dispenser is a free service of the Aurora Store project; when Google refuses its shared accounts it answers 5xx for
         // hours, so the message says what is down and that signing in still works
-        let unavailable = "The anonymous login service (Aurora's token dispenser) is not working right now"
-        let advice = "Sign in with a Google account instead, or try again later."
+        let unavailable = "匿名登录服务（Aurora 的令牌分发）现在不可用"
+        let advice = "请改用 Google 账号登录，或稍后再试。"
         let data: Data, response: URLResponse
         do { (data, response) = try await urlSession.data(for: req) } catch { throw PlayError("\(unavailable) (\(error.localizedDescription)). \(advice)") }
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {

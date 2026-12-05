@@ -261,20 +261,20 @@ struct IncomingChooser: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Add to Husk").font(.title2.weight(.bold))
+                Text("添加到 Husk").font(.title2.weight(.bold))
                 Text(title).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
             }
 
-            choice(icon: "bolt.fill", title: "Translation Layer",
-                   detail: "Runs the game directly on your iPhone, without starting Android. Best for games.") {
+            choice(icon: "bolt.fill", title: "翻译层",
+                   detail: "不启动安卓，直接把游戏跑在你的 iPhone 上。玩游戏首选。") {
                 incoming.sendToTranslationLayer()
             }
-            choice(icon: "apps.iphone", title: "Android",
+            choice(icon: "apps.iphone", title: "安卓",
                    detail: androidDetail) {
                 incoming.sendToAndroid()
             }
 
-            Button("Cancel", role: .cancel) { incoming.discard() }
+            Button("取消", role: .cancel) { incoming.discard() }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 2)
         }
@@ -282,7 +282,7 @@ struct IncomingChooser: View {
     }
 
     private var androidDetail: String {
-        if host.isReady { return "Installs it into Android, where any app can run." }
+        if host.isReady { return "装进安卓，那里的任何应用都能运行它。" }
         if guest.state == .ready { return "Installs it into Android the next time Android starts." }
         return "Installs it into Android once Android is downloaded and started."
     }

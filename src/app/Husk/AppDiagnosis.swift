@@ -51,26 +51,25 @@ struct AppDiagnosis: Identifiable, Equatable {
     static func preflight(_ app: TLApp) -> AppDiagnosis? {
         guard let r = app.report else { return nil }
         if !r.ok || r.verdict == "unreadable" {
-            return AppDiagnosis(kind: .badAPK, title: "Bad APK",
-                                detail: "This file is not an app Husk can read" + (r.error.map { ": \($0)." } ?? ".")
-                                    + " It may be damaged, only partly downloaded, or not an Android app at all.",
+            return AppDiagnosis(kind: .badAPK, title: "APK 有问题",
+                                detail: "这个文件不是 Husk 能读取的应用" + (r.error.map { ": \($0)." } ?? ".")
+                                    + " 它可能已损坏、只下载了一部分，或者根本不是安卓应用。",
                                 evidence: r.error ?? r.summary)
         }
         if r.verdict == "noArm64" {
-            return AppDiagnosis(kind: .unsupportedCPU, title: "Not supported: wrong kind of CPU code",
-                                detail: r.summary + " Husk runs ARM (arm64 and 32-bit ARM translated to arm64). Look for an ARM build of this app.",
+            return AppDiagnosis(kind: .unsupportedCPU, title: "不支持：CPU 指令集不对",
+                                detail: r.summary + " Husk 运行 ARM（arm64，以及被转译成 arm64 的 32 位 ARM）。请找这个应用的 ARM 版本。",
                                 evidence: "ABIs: " + r.abis.joined(separator: ", "))
         }
         if app.apks.count == 1, let base = app.apks.first, husk_apk_split_required(base) != 0 {
-            return AppDiagnosis(kind: .missingSplits, title: "Incomplete app",
-                                detail: "This app is published in several pieces (split APKs) and only its base was imported, so its libraries or "
-                                    + "resources are missing. Import the whole bundle (.apks, .xapk or .apkm), or get it from Husk's store.",
+            return AppDiagnosis(kind: .missingSplits, title: "应用不完整",
+                                detail: "这个应用拆成多个包（split APK）发布，但只导入了基础包，缺少它的库或资源。请导入完整的应用包（.apks、.xapk 或 .apkm），或从 Husk 的商店获取。",
                                 evidence: "manifest: split APKs required")
         }
         if let lib = r.libraries.first(where: { l in protectorLibraries.contains(where: { l.name.hasPrefix($0) }) }) {
-            return AppDiagnosis(kind: .protected, title: "Protected app",
-                                detail: "This app carries anti-tamper protection (\(lib.name)). Such protection checks that it runs on a certified "
-                                    + "Android phone and closes the app otherwise, so it may not start in Husk.",
+            return AppDiagnosis(kind: .protected, title: "受保护应用",
+                                detail: "这个应用带了防篡改保护（\(lib.name)）。这类保护会检查它是否运行在认证的 "
+                                    + "安卓手机上，否则就关闭应用，所以它在 Husk 里可能起不来。",
                                 evidence: lib.name)
         }
         return nil
@@ -85,9 +84,8 @@ struct AppDiagnosis: Identifiable, Equatable {
         // No executable memory: on iOS with TXM only a debugger can grant it, and without it the loader cannot load Android's own
         // libraries, so everything after (java.lang.System failing to initialise, missing natives) follows from this
         if let l = lines.first(where: { $0.contains("no StikDebug JIT region") }) {
-            return AppDiagnosis(kind: .noJIT, title: "JIT is not enabled",
-                                detail: "This iPhone only lets an app run translated code while a debugger enables JIT for it. Open Husk "
-                                    + "through StikDebug, or tap Turn On JIT in Husk, then start the app again.",
+            return AppDiagnosis(kind: .noJIT, title: "未开启 JIT",
+                                detail: "这台 iPhone 只允许在调试器为应用开启 JIT 时运行翻译代码。请通过 StikDebug 打开 Husk，或在 Husk 里点“开启 JIT”，然后重新启动应用。",
                                 evidence: l)
         }
 
@@ -98,18 +96,17 @@ struct AppDiagnosis: Identifiable, Equatable {
             return Int(l[..<r.lowerBound].split(separator: " ").last ?? "")
         }
         if let last = left.last, last < 80 {
-            return AppDiagnosis(kind: .noProgress, title: "Ran out of memory",
-                                detail: "iOS closed Husk because the game used all the memory it allows an app (\(last) MiB were left). "
-                                    + "Close other apps and try again; lower graphics settings in the game help. On SideStore or AltStore, "
-                                    + "GetMoreRam raises the limit.",
+            return AppDiagnosis(kind: .noProgress, title: "内存耗尽",
+                                detail: "iOS 关掉了 Husk，因为游戏用光了它允许一个应用使用的全部内存（当时只剩 \(last) MiB）。"
+                                    + "关掉其他应用再试；把游戏的画质调低也有帮助。在 SideStore 或 AltStore 上，"
+                                    + "GetMoreRam 能提高上限。",
                                 evidence: lines.last { $0.contains("left before jetsam") })
         }
 
         // The JIT region is shared: Android (QEMU) holds its top half while it runs, an app's libraries fill it from the bottom
         if let l = lines.first(where: { $0.contains("but QEMU holds its top") || $0.contains("of TCG") && $0.contains("no room for") }) {
-            return AppDiagnosis(kind: .noJIT, title: "Not enough JIT memory",
-                                detail: "Android and this app share the memory Husk runs translated code in, and together they do not fit. "
-                                    + "Close Husk and open it again, then start only the app (or only Android).",
+            return AppDiagnosis(kind: .noJIT, title: "JIT 内存不足",
+                                detail: "安卓和这个应用共用 Husk 运行翻译代码的那块内存，两者放不下。请完全关闭 Husk 再打开，然后只启动应用（或只启动安卓）。",
                                 evidence: l)
         }
 
@@ -138,22 +135,22 @@ struct AppDiagnosis: Identifiable, Equatable {
             }.first
             let signal = head.range(of: "signal \\d+", options: .regularExpression).map { String(head[$0]) } ?? "a fatal signal"
             if let lib, !lib.hasPrefix("libhusk"), !lib.contains("Husk") {
-                return AppDiagnosis(kind: .nativeCrash, title: "Crashed in \(lib)",
-                                    detail: "The app's own native code (\(lib)) stopped with \(signal). It most likely needs something from Android "
-                                        + "that Husk does not provide yet, or does something iOS does not allow.",
+                return AppDiagnosis(kind: .nativeCrash, title: "在 \(lib) 中崩溃",
+                                    detail: "应用自己的原生代码（\(lib)）以 \(signal) 终止了。它多半需要安卓里的某些东西，而 "
+                                        + "而 Husk 还不提供，或者做了 iOS 不允许的事。",
                                     evidence: head)
             }
-            return AppDiagnosis(kind: .nativeCrash, title: "The app crashed",
-                                detail: "It stopped with \(signal). The report has the full log of the run.", evidence: head)
+            return AppDiagnosis(kind: .nativeCrash, title: "应用崩溃了",
+                                detail: "它以 \(signal) 终止了。报告里有这次运行的完整日志。", evidence: head)
         }
 
         // The app ended itself from native code: protection that found it is not on a certified phone, most of the time
         if let l = lines.last(where: { $0.contains("bionic: exit(") && $0.contains("called from") }),
            let code = l.range(of: "exit\\((\\d+)\\)", options: .regularExpression).map({ String(l[$0]) }), code != "exit(0)" {
             let lib = l.components(separatedBy: "called from ").last?.split(separator: " ").first.map(String.init) ?? "its code"
-            return AppDiagnosis(kind: .closedItself, title: "The app refused to run here",
-                                detail: "\(lib) closed the app on purpose (\(code)). Apps with anti-tamper or anti-cheat protection do this when "
-                                    + "they find they are not on a certified Android phone, which Husk cannot pretend to be for them.",
+            return AppDiagnosis(kind: .closedItself, title: "应用拒绝在这里运行",
+                                detail: "\(lib) 主动关闭了应用（\(code)）。带防篡改或反作弊保护的应用在 "
+                                    + "它们发现自己不在认证的安卓手机上——这一点 Husk 没法替它们伪装。",
                                 evidence: l)
         }
 
@@ -166,15 +163,15 @@ struct AppDiagnosis: Identifiable, Equatable {
             let firstPart = message.components(separatedBy: " | caused by").first ?? String(message)
             if ["NoSuchMethodError", "NoClassDefFoundError", "UnsatisfiedLinkError", "AbstractMethodError", "NoSuchFieldError",
                 "IncompatibleClassChangeError"].contains(short) {
-                return AppDiagnosis(kind: .missingFeature, title: "Uses something Husk does not have yet",
-                                    detail: "The app needs a part of Android that Husk's runtime does not provide yet: \(apiName(firstPart)).",
+                return AppDiagnosis(kind: .missingFeature, title: "用到了 Husk 还不支持的东西",
+                                    detail: "这个应用需要安卓的某一部分，而 Husk 的运行时还不提供：\(apiName(firstPart))。",
                                     evidence: l)
             }
             if what.localizedCaseInsensitiveContains("google play services") || what.contains("GooglePlayServices") {
                 return googleDiagnosis(l)
             }
-            return AppDiagnosis(kind: .javaCrash, title: "The app crashed",
-                                detail: "Its code stopped with \(short)" + (firstPart.isEmpty ? "." : ": \(firstPart.prefix(220))"),
+            return AppDiagnosis(kind: .javaCrash, title: "应用崩溃了",
+                                detail: "它的代码以 \(short) 终止" + (firstPart.isEmpty ? "." : ": \(firstPart.prefix(220))"),
                                 evidence: l)
         }
 
@@ -190,51 +187,47 @@ struct AppDiagnosis: Identifiable, Equatable {
         if let l = lines.first(where: { $0.contains("the app started a process:") }),
            ["box64", "box86", "wine", "proot", "/usr/bin/", "imagefs", "rootfs", "termux", "ld-linux"].contains(where: { l.localizedCaseInsensitiveContains($0) }) {
             let prog = l.components(separatedBy: "the app started a process: ").last?.components(separatedBy: " -- ").first ?? "a program"
-            return AppDiagnosis(kind: .missingFeature, title: "Runs Linux programs as separate processes",
-                                detail: "This app does its main work in Linux programs it starts as processes of their own (here \(prog.prefix(120))). "
-                                    + "Its own screens run in Husk, but iOS does not let an app start other processes, so those programs, and the "
-                                    + "games or tools they run, can not start yet.",
+            return AppDiagnosis(kind: .missingFeature, title: "以独立进程运行 Linux 程序",
+                                detail: "这个应用主要在它自己启动的独立 Linux 进程里干活（这里 \(prog.prefix(120))）。"
+                                    + "它自己的界面在 Husk 里能跑，但 iOS 不允许一个应用启动其他进程，所以那些程序，以及"
+                                    + "它们运行的游戏或工具，现在还起不来。",
                                 evidence: l)
         }
 
         // An app that only works signed in to a Google account: it asked Android's account picker, got none, and closed
         if let l = lines.last(where: { $0.contains("ChooseTypeAndAccountActivity") || $0.contains("AccountManager.newChooseAccountIntent") }),
            lines.contains(where: { $0.contains("the app finished") }) {
-            return AppDiagnosis(kind: .needsGoogle, title: "Needs a Google account",
-                                detail: "This app only works signed in to a Google account. It asked Android to pick one, and Husk has no Google "
-                                    + "accounts to offer, so the app closed.",
+            return AppDiagnosis(kind: .needsGoogle, title: "需要 Google 账号",
+                                detail: "这个应用必须登录 Google 账号才能用。它要求安卓选一个账号，而 Husk 没有 Google 账号可提供，于是应用退出了。",
                                 evidence: l)
         }
 
         // A game whose data comes as an expansion file the store did not install
         if let l = lines.first(where: { $0.contains("expansion file (OBB) is missing") }) {
-            return AppDiagnosis(kind: .missingSplits, title: "Missing game data",
-                                detail: "This game keeps most of its data in an expansion file (OBB) that the Play Store downloads separately "
-                                    + "from the app. Husk installed the app itself but not that file, so the game cannot load.",
+            return AppDiagnosis(kind: .missingSplits, title: "缺少游戏数据",
+                                detail: "这个游戏的大部分数据在一个扩展文件（OBB）里，Play 商店会把它和应用分开下载。Husk 只装了应用本体、没装那个文件，所以游戏加载不了。",
                                 evidence: l)
         }
 
         // Video that only plays with DRM keys
         if let l = lines.first(where: { $0.contains("Husk cannot decrypt protected media") }) {
-            return AppDiagnosis(kind: .protected, title: "Protected video is not supported",
-                                detail: "The app's video is DRM-protected (Widevine), which only certified Android devices can decrypt. "
-                                    + "Unprotected video plays; protected video stays black.",
+            return AppDiagnosis(kind: .protected, title: "不支持受保护的视频",
+                                detail: "应用的视频做了 DRM 保护（Widevine），只有认证过的安卓设备能解密。未加密的视频可以播放，受保护的会一直是黑屏。",
                                 evidence: l)
         }
 
         // A function of Android's C library or system libraries that was never written for Husk
         if let l = lines.first(where: { $0.contains("CALLED an unresolved import: ") }), lines.contains(where: { $0.contains("the app finished") || $0.contains("CRASH") }) {
             let fn = l.components(separatedBy: "unresolved import: ").last?.split(separator: " ").first.map(String.init) ?? "?"
-            return AppDiagnosis(kind: .missingFunction, title: "Uses something Husk does not have yet",
-                                detail: "The app called \(fn), a system function Husk does not provide yet.", evidence: l)
+            return AppDiagnosis(kind: .missingFunction, title: "用到了 Husk 还不支持的东西",
+                                detail: "应用调用了 \(fn)，这是 Husk 还不提供的系统函数。", evidence: l)
         }
         return nil
     }
 
     private static func googleDiagnosis(_ line: String) -> AppDiagnosis {
-        AppDiagnosis(kind: .needsGoogle, title: "Needs Google Play services",
-                     detail: "This app relies on Google Play services (Google sign-in, Google's account and device checks) for more than Husk "
-                        + "can answer for. Apps that only use Google's libraries run; this one stops without the real services.",
+        AppDiagnosis(kind: .needsGoogle, title: "需要 Google Play 服务",
+                     detail: "这个应用依赖 Google Play 服务（Google 登录、账号与设备校验），依赖程度超出 Husk 能代为回答的范围。只用到 Google 库的应用能跑；这个应用没有真正的服务就会停下。",
                      evidence: line)
     }
 
@@ -289,10 +282,10 @@ struct AppStoppedOverlay: View {
                 AppDiagnosisCard(diagnosis: diagnosis, showsEvidence: true)
                 HStack(spacing: 10) {
                     if let report {
-                        HuskShareLink(item: report) { Label("Share Report", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
+                        HuskShareLink(item: report) { Label("分享报告", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }
                             .buttonStyle(.bordered)
                     }
-                    Button(action: close) { Text("Close").frame(maxWidth: .infinity) }
+                    Button(action: close) { Text("关闭").frame(maxWidth: .infinity) }
                         .buttonStyle(.borderedProminent)
                 }
             }

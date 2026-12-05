@@ -25,12 +25,12 @@ struct FAQTab: View {
                     }
                 }
                 if sections.isEmpty {
-                    Text("Nothing matches “\(query)”. Open Settings › About › Open Console to see what Husk is doing.")
+                    Text("没有与“\(query)”匹配的内容。可打开“设置 › 关于 › 打开控制台”看看 Husk 在做什么。")
                         .foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("Help")
-            .searchable(text: $query, prompt: "Search problems")
+            .navigationTitle("帮助")
+            .searchable(text: $query, prompt: "搜索问题")
     }
 }
 
@@ -58,99 +58,75 @@ enum FAQ {
 
     static let sections: [Section] = [
         Section(title: "JIT", symbol: "bolt.fill", items: [
-            Item(question: "What is JIT, and why does Husk need it?",
-                 answer: "Android apps and games are compiled while they run, which needs memory that can be written and then run. "
-                       + "iOS only allows that while a debugger is attached to the app. Turning on JIT attaches one for a moment. "
-                       + "Without it, Husk can show your library but cannot start Android or a game."),
-            Item(question: "Which way of turning on JIT should I use?",
+            Item(question: "JIT 是什么，Husk 为什么需要它？",
+                 answer: "安卓应用和游戏在运行中编译，需要可写又可执行的内存。iOS 只允许在附加了调试器时这样做，开启 JIT 会临时附加一个调试器。没有 JIT，Husk 能显示资源库，但无法启动安卓或游戏。"),
+            Item(question: "我该用哪种方式开启 JIT？",
                  answer: "• **iOS 27 or later:** Settings › JIT › Pair on this iPhone. No computer needed.\n"
-                       + "• **iOS 26:** StikJIT (built in) with a pairing file made on a computer, plus LocalDevVPN.\n"
-                       + "• **Older iOS, or Husk inside LiveContainer:** the StikDebug app.\n"
-                       + "• **Installed with TrollStore:** TrollStore, with its URL Scheme setting on.\n"
-                       + "• **Jailbroken with Dopamine:** turn on JIT for apps in the jailbreak's settings."),
-            Item(question: "StikJIT says it cannot connect, or Enable JIT fails",
-                 answer: "1. Make sure **LocalDevVPN** is installed and connected. The VPN icon should be in the status bar.\n"
-                       + "2. Wi-Fi must be on, even though nothing leaves your iPhone.\n"
-                       + "3. **Developer Mode** must be on (Settings › Privacy & Security › Developer Mode).\n"
-                       + "4. The first time, Husk downloads Apple's Developer Disk Image, which can take a minute. Let it finish.\n"
-                       + "5. Still failing? Toggle LocalDevVPN off and on, then pair again."),
-            Item(question: "“Pair with Husk” does not appear in Developer Mode",
-                 answer: "Tap **Start pairing** in Husk first and allow **Local Network** access when asked. If you said no earlier, "
-                       + "turn it on in Settings › Privacy & Security › Local Network › Husk. Wi-Fi has to be on. "
-                       + "Developer Mode must already be enabled, which restarts the iPhone the first time."),
-            Item(question: "My pairing file stopped working",
-                 answer: "Pairing files stop working when the iPhone's trust settings are reset, and sometimes after an iOS update. "
-                       + "Make a new one, or pair on the iPhone itself if you are on iOS 27, then import it again in Settings › JIT."),
-            Item(question: "StikDebug opens but JIT stays off",
-                 answer: "Open StikDebug on its own and check that it has your pairing file and that LocalDevVPN is connected. "
-                       + "Update StikDebug to the latest release. Husk sends StikDebug its script itself, so nothing needs setting up for Husk inside StikDebug."),
-            Item(question: "Why do I have to turn JIT on again?",
-                 answer: "JIT lasts as long as Husk is running. When iOS closes Husk in the background, or you swipe it away, "
-                       + "the next launch needs JIT again. With Pair on this iPhone or a pairing file it is one tap."),
-            Item(question: "Can I use Husk without JIT?",
-                 answer: "You can browse and import apps, but nothing Android can run. Every game and app needs JIT."),
+                       + "• **iOS 26：** 用电脑做好的配对文件配合内置 StikJIT，外加 LocalDevVPN。\n"
+                       + "• **更早的 iOS，或 Husk 跑在 LiveContainer 里：** 用 StikDebug 应用。\n"
+                       + "• **用 TrollStore 安装的：** 用 TrollStore，并打开它的 URL Scheme 设置。\n"
+                       + "• **用 Dopamine 越狱的：** 在越狱设置里为应用开启 JIT。"),
+            Item(question: "StikJIT 提示连不上，或开启 JIT 失败",
+                 answer: "1. 确认已安装并连接 **LocalDevVPN**，状态栏应出现 VPN 图标。"
+                       + "2. Wi-Fi 必须开着，尽管数据不会离开你的 iPhone。\n"
+                       + "3. **开发者模式** 必须开启（设置 › 隐私与安全性 › 开发者模式）。\n"
+                       + "4. 第一次时，Husk 会下载 Apple 的开发者磁盘映像，可能要一分钟，请等它完成。\n"
+                       + "5. 还是不行？把 LocalDevVPN 关一次再开，然后重新配对。"),
+            Item(question: "开发者模式里没有“与 Husk 配对”",
+                 answer: "先在 Husk 里点 **开始配对**，被询问时允许 **本地网络** 访问。之前拒绝了的话，到“设置 › 隐私与安全性 › 本地网络 › Husk”里打开。Wi-Fi 必须开着。开发者模式必须已启用——第一次启用会重启 iPhone。"),
+            Item(question: "我的配对文件失效了",
+                 answer: "iPhone 的信任设置被重置后配对文件会失效，iOS 升级后有时也会。重新生成一个，或在 iOS 27 上直接在机内配对，然后到“设置 › JIT”里重新导入。"),
+            Item(question: "StikDebug 打开了，但 JIT 仍然是关的",
+                 answer: "单独打开 StikDebug，确认它已经有你的配对文件、且 LocalDevVPN 已连接，并把 StikDebug 更新到最新版。Husk 会自己把脚本发给 StikDebug，所以 StikDebug 里不需要为 Husk 做任何配置。"),
+            Item(question: "为什么又要重新开启 JIT？",
+                 answer: "JIT 只在 Husk 运行期间有效。iOS 在后台关掉 Husk，或你把它划掉之后，下次启动需要重新开启 JIT。用“在本机配对”或配对文件时，只是一下点击。"),
+            Item(question: "不用 JIT 也能用 Husk 吗？",
+                 answer: "你可以浏览和导入应用，但安卓什么也跑不了。每个游戏和应用都需要 JIT。"),
         ]),
-        Section(title: "Husk Itself", symbol: "app.badge", items: [
-            Item(question: "Husk will not open at all",
-                 answer: "• **Opens and closes instantly:** the signing certificate has probably expired. Free Apple accounts last 7 days. "
-                       + "Re-sign or reinstall Husk with your sideloader; your apps and saves stay.\n"
-                       + "• **“Untrusted Developer”:** go to Settings › General › VPN & Device Management and trust your certificate.\n"
-                       + "• **Asks for Developer Mode:** turn it on in Settings › Privacy & Security."),
-            Item(question: "Husk closed while I was playing",
-                 answer: "When Husk opens again it shows what happened, with a report you can share. Usually the game ran out of memory "
-                       + "or hit something Husk does not support yet. Close other apps, and share the report if it keeps happening."),
-            Item(question: "How do I get logs to report a problem?",
-                 answer: "Open the app's page in your Library and tap **Share Report**. For Husk's own log, go to "
-                       + "Settings › About › **Open Console**. Turning on **Developer Info** there adds more detail."),
-            Item(question: "How do I update Husk?",
-                 answer: "Husk tells you when a new version is out. Install the new IPA over the old one with the same sideloader. "
-                       + "Your library, apps and saves are kept."),
+        Section(title: "Husk 本体", symbol: "app.badge", items: [
+            Item(question: "Husk 完全打不开",
+                 answer: "• **一打开就闪退：** 签名证书多半已过期。免费 Apple 账号 last 7 days. "
+                       + "用你的侧载工具重新签名或重装 Husk，应用和存档都会保留。\n"
+                       + "• **“不受信任的开发者”：** 到“设置 › 通用 › VPN 与设备管理”里信任你的证书。\n"
+                       + "• **提示需要开发者模式：** 到“设置 › 隐私与安全性”里打开。"),
+            Item(question: "游玩时 Husk 被关掉了",
+                 answer: "再次打开 Husk 时它会显示发生了什么，并给出一份可分享的报告。通常是游戏内存不够，或碰到了 Husk 还不支持的东西。请关掉其他应用；如果反复出现，就分享报告。"),
+            Item(question: "怎么拿到日志来反馈问题？",
+                 answer: "在资源库里打开应用页面，点 **分享报告**。要看 Husk 自身的日志，去“设置 › 关于 › **打开控制台**”；在那里打开 **开发者信息** 会显示更多细节。"),
+            Item(question: "怎么更新 Husk？",
+                 answer: "有新版本时 Husk 会提示。用同一个侧载工具把新 IPA 覆盖安装到旧版上即可，资源库、应用和存档都会保留。"),
         ]),
-        Section(title: "Apps and Games", symbol: "gamecontroller.fill", items: [
-            Item(question: "How do I add a PS4 game?",
-                 answer: "Tap + and pick a fake package (.pkg), a folder of packages, or an extracted game folder (eboot.bin and sce_sys). "
-                       + "Husk installs it into PS4 Games in Files, and an update package goes beside the game it updates. "
-                       + "Retail packages are locked to a PS4 and do not install. PS4 games need iOS 17.4 or later."),
-            Item(question: "An app will not open",
-                 answer: "Open its page in the Library. Husk says why it stopped:\n"
-                       + "• **Protected app:** it checks that it is on a real Android phone, or uses anti-cheat or DRM. Husk does not get around these.\n"
-                       + "• **Wrong kind of CPU code:** the APK only has x86 or another non-ARM architecture. Find an ARM (arm64-v8a or armeabi-v7a) version.\n"
-                       + "• **Incomplete app or missing game data:** the APK needs its split files or an OBB. Import the full .apks, .xapk or .apkm.\n"
-                       + "• **Needs Google:** the app requires a Google account or Play services Husk cannot provide.\n"
-                       + "• **Uses something Husk does not have yet:** share the report so it can be added."),
-            Item(question: "The screen stays black",
-                 answer: "The first launch of a big game prepares its code and data, and can take up to a minute. "
-                       + "If it is still black after that, close it, open it once more and share the report if nothing changes."),
-            Item(question: "A modded or repacked APK crashes",
-                 answer: "Repacks from sites like APKVISION often turn the app's code into their own library or add tamper checks, "
-                       + "and these break more often. Try the original APK from the developer or from APKMirror."),
-            Item(question: "Which files can I import?",
+        Section(title: "应用与游戏", symbol: "gamecontroller.fill", items: [
+            Item(question: "怎么添加 PS4 游戏？",
+                 answer: "点 + 选一个伪造包（.pkg）、一个装着多个包的文件夹，或一个解压好的游戏文件夹（含 eboot.bin 和 sce_sys）。Husk 会把它装进“文件”里的 PS4 Games，更新包则放在它所更新的游戏旁边。零售包是与某台 PS4 绑定的，装不上。PS4 游戏需要 iOS 17.4 或更新版本。"),
+            Item(question: "应用打不开",
+                 answer: "打开资源库里它的页面，Husk 会说明它为什么停下：• **受保护应用：** 它会检测自己是否在真安卓手机上，或用了反外挂、DRM，Husk 不会绕过这些。• **CPU 指令集不对：** APK 只有 x86 或其他非 ARM 架构，请找 ARM（arm64-v8a 或 armeabi-v7a）版本。• **应用不完整或缺少游戏数据：** APK 需要它的拆分包或 OBB，请导入完整的 .apks、.xapk 或 .apkm。• **需要 Google：** 应用要求 Husk 提供不了的 Google 账号或 Play 服务。• **用到 Husk 还不支持的东西：** 分享报告，好让它被补上。"),
+            Item(question: "屏幕一直黑着",
+                 answer: "大型游戏首次启动要准备代码和数据，可能长达一分钟。如果之后仍然黑屏，关掉再打开一次，若还是没变化就分享报告。"),
+            Item(question: "改包或重打包的 APK 崩溃",
+                 answer: "APKVISION 这类站点的重打包常把应用代码塞进自己的库，或加上篡改检测，于是更容易出问题。请试开发者发布的原始 APK，或从 APKMirror 下载。"),
+            Item(question: "能导入哪些文件？",
                  answer: ".apk, and split bundles as .apks, .xapk or .apkm. Share them to Husk, open them from Files, or tap + in the Library."),
-            Item(question: "A game runs slowly or the phone gets hot",
-                 answer: "Close other apps and let the phone cool. Games run natively, but some do work on the CPU that a real Android phone does on hardware. "
-                       + "Low Power Mode slows Husk down too."),
-            Item(question: "Can I use a controller?",
-                 answer: "Yes. Connect it to your iPhone in Bluetooth settings, and games that support controllers see it."),
-            Item(question: "Can I use Husk while a game runs?",
-                 answer: "Turn on **Open Apps in Windows** in Settings. Apps then open in a window you can move, resize and minimise."),
-            Item(question: "Sign-in with Google does not work",
-                 answer: "Husk has no Google Play services, so “Sign in with Google” buttons can fail. Use email or another sign-in if the app offers one."),
+            Item(question: "游戏运行缓慢，或手机发热",
+                 answer: "关掉其他应用，让手机凉下来。游戏是原生运行的，但有些活儿真机交给硬件，这里要占用 CPU。低电量模式同样会拖慢 Husk。"),
+            Item(question: "可以用手柄吗？",
+                 answer: "可以。在蓝牙设置里把它连到 iPhone，支持手柄的游戏就能识别到。"),
+            Item(question: "游戏运行时还能用 Husk 吗？",
+                 answer: "在“设置”里打开 **以窗口方式打开应用**，应用就会开在可移动、可缩放、可最小化的窗口里。"),
+            Item(question: "Google 登录不可用",
+                 answer: "Husk 没有 Google Play 服务，因此“使用 Google 登录”按钮可能失败。如果应用提供邮箱或其他登录方式，请改用那些。"),
         ]),
-        Section(title: "Saves and Storage", symbol: "externaldrive.fill", items: [
-            Item(question: "Where are my saves?",
-                 answer: "Each app keeps its data inside Husk. On an app's page, **Back Up Saves** exports them and **Restore Saves** brings them back, "
-                       + "including onto another iPhone."),
-            Item(question: "Husk is using a lot of storage",
-                 answer: "Imported apps and their data live in Husk's folder. Remove games you no longer play from their page. "
-                       + "The full Android system download is about 2 GB more and is only needed for Android itself."),
+        Section(title: "存档与存储", symbol: "externaldrive.fill", items: [
+            Item(question: "我的存档在哪？",
+                 answer: "每个应用的数据都保存在 Husk 内。在应用页面里，**备份存档** 可以导出，**恢复存档** 可以导回，也能迁到另一台 iPhone。"),
+            Item(question: "Husk 占用存储很多",
+                 answer: "导入的应用及其数据都保存在 Husk 的文件夹里。不再玩的游戏可以在它的页面上移除。完整安卓系统需要另外下载约 2 GB，只有要用安卓本身时才需要。"),
         ]),
-        Section(title: "Android", symbol: "cpu", items: [
-            Item(question: "What is the difference between apps and Android?",
-                 answer: "Most apps and games run directly on your iPhone, the way native apps do. The full Android system is a separate, "
-                       + "slower option for anything that only runs inside real Android."),
-            Item(question: "Android takes a long time to start",
-                 answer: "The first start downloads the Android image and boots it from cold, which takes a few minutes. "
-                       + "After that Husk restores a saved machine, which is much faster."),
+        Section(title: "安卓", symbol: "cpu", items: [
+            Item(question: "应用和安卓有什么区别？",
+                 answer: "大多数应用和游戏像原生应用一样直接跑在你的 iPhone 上。完整安卓系统是另一条更慢的路，留给只能在真安卓里运行的应用。"),
+            Item(question: "安卓启动很久",
+                 answer: "首次启动要下载安卓镜像并冷启动，需要几分钟。之后 Husk 会恢复已保存的虚拟机，快得多。"),
         ]),
     ]
 }

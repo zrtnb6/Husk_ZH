@@ -131,14 +131,14 @@ enum GuestUpdate: Equatable {
         let size = String(format: "%.1f GB", gb)
         switch self {
         case .image:
-            return "Downloading it replaces the Android system and its pre-booted "
-                 + "snapshot (\(size)), and with them everything inside Android — "
-                 + "installed apps included. A snapshot only restores against the "
-                 + "image it was saved on, so the two cannot be updated separately."
+            return "下载会替换掉安卓系统及它预启动的 "
+                 + "快照（\(size)），以及安卓里的一切——"
+                 + "包括已安装的应用。快照只能恢复到"
+                 + "它保存时的那个镜像上，所以两者不能分开更新。"
         case .snapshot:
-            return "Without it Android boots from cold, which takes several "
-                 + "minutes. The download is \(size), and it replaces what is "
-                 + "inside Android now, including installed apps."
+            return "没有它，安卓只能冷启动，要花好几分钟。"
+                 + "下载体积为 \(size)，它会替换掉"
+                 + "安卓内现有的内容，包括已安装的应用。"
         case .none:
             return ""
         }

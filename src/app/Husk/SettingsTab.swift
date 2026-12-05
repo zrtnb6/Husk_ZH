@@ -19,31 +19,31 @@ struct SettingsTab: View {
                         .foregroundStyle(.primary)
                 } footer: {
                     if !account.signedIn {
-                        Text("A Husk account keeps your profile, playtime and achievements, here and on itslevii.dev.")
+                        Text("Husk 账号用来保存你的个人资料、游玩时长和成就，本机与 itslevii.dev 上都同步。")
                     }
                 }
 
                 Section("JIT") {
-                    row(JITSettings(), "bolt.fill", .yellow, "JIT & Sideload", "StikJIT is built in — the recommended way")
-                    row(JITLessSettings(), "bolt.slash.fill", .mint, "Play without JIT", "No debugger")
+                    row(JITSettings(), "bolt.fill", .yellow, "JIT 与侧载", "内置 StikJIT，推荐方式")
+                    row(JITLessSettings(), "bolt.slash.fill", .mint, "无 JIT 游玩", "不用调试器")
                 }
 
-                Section("General") {
-                    row(DiscoverView(), "sparkle.magnifyingglass", .mint, "Discover", "Find apps in F-Droid and other repositories")
-                    row(LibrarySettings(), "square.grid.2x2.fill", .blue, "Library", "Your apps and their icons")
-                    row(PerformanceSettings(), "speedometer", .orange, "Performance", "Renderer, sound")
-                    row(AppearanceSettings(), "paintbrush.fill", .pink, "Appearance", "Light or dark, accent colour, app icon")
-                    row(FontSettings(), "textformat", .indigo, "Fonts", "Chinese, Japanese and Korean text")
-                    row(FAQTab(), "questionmark.circle.fill", .teal, "Help", "Answers to common problems")
-                    row(AboutSettings(), "info.circle.fill", .gray, "About Husk", "Version \(Bundle.main.version) · \(Bundle.main.commit)")
+                Section("通用") {
+                    row(DiscoverView(), "sparkle.magnifyingglass", .mint, "发现", "在 F-Droid 和其他软件源里找应用")
+                    row(LibrarySettings(), "square.grid.2x2.fill", .blue, "资源库", "你的应用与图标")
+                    row(PerformanceSettings(), "speedometer", .orange, "性能", "渲染器、声音")
+                    row(AppearanceSettings(), "paintbrush.fill", .pink, "外观", "浅色或深色、强调色、应用图标")
+                    row(FontSettings(), "textformat", .indigo, "字体", "中文、日文与韩文显示")
+                    row(FAQTab(), "questionmark.circle.fill", .teal, "帮助", "常见问题解答")
+                    row(AboutSettings(), "info.circle.fill", .gray, "关于 Husk", "版本 \(Bundle.main.version) · \(Bundle.main.commit)")
                 }
 
                 Section {
                     Toggle(isOn: $multitask) {
                         Label {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("Open Apps in Windows")
-                                Text("Use Husk while an app runs").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                Text("以窗口方式打开应用")
+                                Text("应用运行时继续用 Husk").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                             }
                         } icon: {
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -57,18 +57,17 @@ struct SettingsTab: View {
                         }
                     }
                 } header: {
-                    Text("Multitasking")
+                    Text("多任务")
                 } footer: {
-                    Text("Apps and games open in a window you can move, resize and minimise to a dock, like LiveContainer's multitasking. "
-                       + "Each app can override this in its own settings.")
+                    Text("应用和游戏会开在可移动、可缩放、可最小化到 Dock 的窗口里，类似 LiveContainer 的多任务。每个应用也能在自己的设置里覆盖这一项。")
                 }
 
                 Section {
                     Toggle(isOn: $askCompat) {
                         Label {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("Ask How Games Ran")
-                                Text("After playing, once per game per update").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                Text("询问游戏运行情况")
+                                Text("游玩之后，每个游戏每次更新记录一次").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                             }
                         } icon: {
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -82,26 +81,25 @@ struct SettingsTab: View {
                         }
                     }
                     Link(destination: CompatibilityStore.site) {
-                        Label("Compatibility List", systemImage: "safari")
+                        Label("兼容性列表", systemImage: "safari")
                     }
                 } header: {
-                    Text("Compatibility")
+                    Text("兼容性")
                 } footer: {
-                    Text("Game pages and the Store show how each app runs for everyone, from itslevii.dev. Your reports go there "
-                       + "with your device, iOS version, Husk build and JIT method.")
+                    Text("游戏页面和商店会展示每个应用在所有人那里的运行情况，数据来自 itslevii.dev。你的报告会连同机型、iOS 版本、Husk 构建号和 JIT 方式一起上传。")
                 }
 
                 Section {
-                    row(AndroidSystemPage(), "apps.iphone", AndroidMark.green, "Android", "Experimental: full Android in an emulator")
-                    row(InputSettings(), "hand.tap.fill", .indigo, "Input", "Screen, touch, keyboard")
-                    row(NetworkSettings(), "globe", .green, "Network", "Internet and saved sessions")
-                    row(SavedMachineSettings(), "externaldrive.fill", .teal, "Saved Machine", "Snapshots and automatic saving")
+                    row(AndroidSystemPage(), "apps.iphone", AndroidMark.green, "安卓", "实验性：在模拟器里跑完整安卓")
+                    row(InputSettings(), "hand.tap.fill", .indigo, "输入", "屏幕、触摸、键盘")
+                    row(NetworkSettings(), "globe", .green, "网络", "网络与已保存的会话")
+                    row(SavedMachineSettings(), "externaldrive.fill", .teal, "已保存的虚拟机", "快照与自动保存")
                 } header: {
-                    Text("Android Emulator")
+                    Text("安卓模拟器")
                 }
             }
             .listStyle(.insetGrouped)
-            .navigationTitle("Settings")
+            .navigationTitle("设置")
         }
     }
 
@@ -112,9 +110,9 @@ struct SettingsTab: View {
                 if account.signedIn { AccountAvatar(size: 60) } else { HuskMark(size: 60) }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(account.signedIn ? (account.user?.displayName ?? "Husk Account") : "Sign In")
+                Text(account.signedIn ? (account.user?.displayName ?? "Husk 账号") : "登录")
                     .font(.title3.weight(.semibold))
-                Text(account.signedIn ? "@" + (account.user?.username ?? "") : "Profile, playtime and achievements")
+                Text(account.signedIn ? "@" + (account.user?.username ?? "") : "资料、游玩时长与成就")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -173,13 +171,12 @@ struct LibrarySettings: View {
     var body: some View {
         HuskForm {
             Section {
-                DetailRow(label: "Apps", value: "\(host.packages.count)", mono: false)
-                DetailRow(label: "With icons",
+                DetailRow(label: "应用", value: "\(host.packages.count)", mono: false)
+                DetailRow(label: "带图标",
                           value: "\(host.packages.filter { $0.iconPath != nil }.count)",
                           mono: false)
             } footer: {
-                Text("The list is written to disk, so it is on screen before Android "
-                   + "has finished starting.")
+                Text("列表会先写到磁盘，所以安卓还没启动完它就已经在屏幕上了。")
             }
 
             Section {
@@ -187,7 +184,7 @@ struct LibrarySettings: View {
                     working = true
                     Task { await host.refreshPackages(); working = false }
                 } label: {
-                    Label(working ? "Refreshing…" : "Refresh from Android",
+                    Label(working ? "正在刷新…" : "从安卓刷新",
                           systemImage: "arrow.clockwise")
                 }
                 .disabled(working || !host.isReady)
@@ -197,17 +194,15 @@ struct LibrarySettings: View {
                     working = true
                     Task { await host.refreshPackages(); working = false }
                 } label: {
-                    Label("Re-fetch icons", systemImage: "photo.on.rectangle")
+                    Label("重新获取图标", systemImage: "photo.on.rectangle")
                 }
                 .disabled(working || !host.isReady)
             } footer: {
-                Text("Names and icons come from Android's own launcher, which keeps "
-                   + "the version it draws. Re-fetching throws away Husk's copies and "
-                   + "asks again.")
+                Text("名称和图标来自安卓自己的启动器，它会缓存自己绘制的那一版。重新获取会丢掉 Husk 的副本并重新查询。")
             }
         }
         .huskForm()
-        .navigationTitle("Library")
+        .navigationTitle("资源库")
     }
 }
 
@@ -244,7 +239,7 @@ final class CJKFonts: ObservableObject {
                 HuskLog.log("fonts", "CJK fonts installed at \(dest.path)")
                 isInstalled = true
             } catch {
-                failure = "The download failed: \(error.localizedDescription)"
+                failure = "下载失败：\(error.localizedDescription)"
                 HuskLog.log("fonts", "CJK font download failed: \(error.localizedDescription)")
             }
             downloading = false
@@ -264,24 +259,23 @@ struct FontSettings: View {
         HuskForm {
             Section {
                 if fonts.isInstalled {
-                    Label("Installed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-                    Button(role: .destructive) { fonts.remove() } label: { Label("Remove", systemImage: "trash") }
+                    Label("已安装", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    Button(role: .destructive) { fonts.remove() } label: { Label("移除", systemImage: "trash") }
                 } else {
                     Button { fonts.download() } label: {
-                        Label(fonts.downloading ? "Downloading…" : "Download (19.5 MB)", systemImage: "arrow.down.circle")
+                        Label(fonts.downloading ? "正在下载…" : "下载（19.5 MB）", systemImage: "arrow.down.circle")
                     }
                     .disabled(fonts.downloading)
                 }
                 if let failure = fonts.failure { Text(failure).font(.caption).foregroundStyle(.red) }
             } header: {
-                Text("Chinese, Japanese and Korean")
+                Text("中日韩文字")
             } footer: {
-                Text("Noto Sans CJK, the font Android uses for these languages. Games and apps that draw their own text (Unity, Flutter, "
-                   + "cocos2d-x) show empty boxes for these characters without it. Takes effect the next time an app opens.")
+                Text("Noto Sans CJK，安卓为这些语言使用的字体。自己绘制文字的游戏和应用（Unity、Flutter、cocos2d-x）没有它时会把这些字显示成空白方块。下次打开应用时生效。")
             }
         }
         .huskForm()
-        .navigationTitle("Fonts")
+        .navigationTitle("字体")
     }
 }
 
@@ -318,65 +312,60 @@ struct PerformanceSettings: View {
             Section {
                 entitlementRow("Increased memory limit", "com.apple.developer.kernel.increased-memory-limit")
                 entitlementRow("Extended address space", "com.apple.developer.kernel.extended-virtual-addressing")
-                LabeledContent("Memory available now", value: ByteCountFormatter.string(fromByteCount: Int64(os_proc_available_memory()), countStyle: .memory))
+                LabeledContent("当前可用内存", value: ByteCountFormatter.string(fromByteCount: Int64(os_proc_available_memory()), countStyle: .memory))
             } header: {
-                Text("Memory")
+                Text("内存")
             } footer: {
-                Text("What this install was signed with. If one is Off, big games can close early: sign Husk with a method that keeps these entitlements.")
+                Text("这个安装是用什么签名的。如果某一项是关的，大型游戏可能提前退出：请用能保留这些权限的方式签名 Husk。")
             }
             Section {
-                Picker("Renderer", selection: $gpuMode) {
+                Picker("渲染器", selection: $gpuMode) {
                     Text("GPU").tag(true)
                     Text("CPU").tag(false)
                 }
                 .pickerStyle(.segmented)
                 .onChange(of: gpuMode) { v in
                     UserDefaults.standard.set(v, forKey: "husk.gpuMode")
-                    HuskLog.log("ui", v ? "GPU renderer selected" : "CPU renderer selected")
+                    HuskLog.log("ui", v ? "已选择 GPU 渲染器" : "CPU renderer selected")
                 }
             } header: {
-                Text("Renderer")
+                Text("渲染器")
             } footer: {
                 Text(gpuMode
-                     ? "Android draws on the real GPU through Metal — about four times "
-                     + "the frame rate. This is the default."
-                     : "Every pixel is drawn by the emulated CPU. Much slower, and only "
-                     + "worth choosing if the GPU misbehaves.")
+                     ? "安卓通过 Metal 直接使用真实 GPU——帧率约提升四倍。这是默认选项。"
+                     : "每个像素都由模拟出来的 CPU 绘制。慢得多，只在 GPU 出问题时才值得选。")
             }
 
             Section {
-                DetailRow(label: "Frame rate",
+                DetailRow(label: "帧率",
                           value: runner.fps > 0
                                  ? String(format: "%.0f fps", runner.fps) : "—")
-                DetailRow(label: "Guest screen",
+                DetailRow(label: "安卓界面",
                           value: "\(QemuRunner.lastGuestRes.w)×\(QemuRunner.lastGuestRes.h)")
             } header: {
-                Text("Now")
+                Text("刚刚")
             }
 
             Section {
-                Toggle("Sound", isOn: $sound)
+                Toggle("声音", isOn: $sound)
                     .onChange(of: sound) { v in
                         UserDefaults.standard.set(v, forKey: "husk.sound")
                         HuskLog.log("ui", v ? "sound on" : "sound off")
                     }
                 if sound {
-                    Toggle("Attach the sound device", isOn: $soundDevice)
+                    Toggle("挂上声卡", isOn: $soundDevice)
                         .onChange(of: soundDevice) { v in
                             UserDefaults.standard.set(v, forKey: "husk.soundDevice")
                         }
                 }
             } header: {
-                Text("Sound")
+                Text("声音")
             } footer: {
-                Text("Adds a sound device. While it is attached Android cannot be "
-                   + "saved — QEMU refuses to snapshot a machine with one — so every "
-                   + "launch boots from cold. Turning it on or off costs a cold boot "
-                   + "either way.")
+                Text("挂上声卡后，安卓无法被保存——QEMU 不会给带声卡的虚拟机做快照——所以每次启动都从冷启动开始。无论开关，切换一次都要付出一次冷启动的代价。")
             }
         }
         .huskForm()
-        .navigationTitle("Performance")
+        .navigationTitle("性能")
     }
 }
 
@@ -414,9 +403,9 @@ struct InputSettings: View {
     var body: some View {
         HuskForm {
             Section {
-                Picker("Screen", selection: $landscapeGuest) {
-                    Text("Portrait").tag(false)
-                    Text("Landscape").tag(true)
+                Picker("屏幕", selection: $landscapeGuest) {
+                    Text("竖屏").tag(false)
+                    Text("横屏").tag(true)
                 }
                 .pickerStyle(.segmented)
                 .disabled(customRes)
@@ -426,30 +415,25 @@ struct InputSettings: View {
                                         : "guest panel will be portrait")
                 }
             } header: {
-                Text("Screen")
+                Text("屏幕")
             } footer: {
                 Text(customRes
-                     ? "A custom resolution sets the shape itself, so this does nothing "
-                     + "while it is on. Type a wide size for landscape."
-                     : "Android cannot reshape a screen once it is running, so a "
-                     + "landscape game on a portrait screen gets letterboxed into a "
-                     + "band and looks tiny. Creating it landscape is the only way it "
-                     + "can fill it — portrait apps are letterboxed instead. Costs one "
-                     + "cold boot.")
+                     ? "自定义分辨率会自己决定屏幕形状，所以开启时这一项不起作用。横屏请填一个宽尺寸。"
+                     : "安卓无法在运行后改变屏幕形状，所以竖屏屏幕上的横屏游戏会被压进一条黑边，看起来很窄小。只有以横屏创建才能铺满——竖屏应用则会加黑边。需要一次冷启动。")
             }
 
             Section {
-                Toggle("Custom resolution", isOn: $customRes)
+                Toggle("自定义分辨率", isOn: $customRes)
                     .onChange(of: customRes) { v in
                         UserDefaults.standard.set(v, forKey: "husk.customRes")
                         store()
-                        HuskLog.log("ui", v ? "custom resolution on: "
+                        HuskLog.log("ui", v ? "自定义分辨率已开启： "
                                             + "\(widthText)x\(heightText)"
                                             : "custom resolution off")
                     }
 
                 if customRes {
-                    Picker("Preset", selection: Binding(
+                    Picker("预设", selection: Binding(
                         get: { presetIndex },
                         set: { i in
                             guard i >= 0, i < Self.presets.count else { return }
@@ -460,11 +444,11 @@ struct InputSettings: View {
                         ForEach(0..<Self.presets.count, id: \.self) { i in
                             Text(Self.presets[i].name).tag(i)
                         }
-                        Text("Custom").tag(-1)
+                        Text("自定义").tag(-1)
                     }
 
                     HStack {
-                        Text("Width")
+                        Text("宽度")
                         Spacer()
                         TextField("720", text: $widthText)
                             .keyboardType(.numberPad)
@@ -474,7 +458,7 @@ struct InputSettings: View {
                             .onChange(of: widthText) { _ in store() }
                     }
                     HStack {
-                        Text("Height")
+                        Text("高度")
                         Spacer()
                         TextField("1280", text: $heightText)
                             .keyboardType(.numberPad)
@@ -485,37 +469,30 @@ struct InputSettings: View {
                     }
 
                     if let size = effective {
-                        DetailRow(label: "Android will get",
+                        DetailRow(label: "安卓将使用",
                                   value: "\(size.w) × \(size.h)")
                     } else {
-                        Text("Both sides must be between 240 and 2560.")
+                        Text("宽和高的取值都必须在 240 到 2560 之间。")
                             .font(.caption).foregroundStyle(.orange)
                     }
                 }
 
-                DetailRow(label: "Running now", value: running)
+                DetailRow(label: "正在运行", value: running)
             } header: {
-                Text("Resolution")
+                Text("分辨率")
             } footer: {
-                Text("The panel is built when the machine starts, so a change costs "
-                   + "one cold boot, and the next save replaces the machine saved at "
-                   + "the old size — changing back costs another. Sizes are rounded "
-                   + "to a multiple of eight. Bigger is slower: every pixel is drawn "
-                   + "by an emulated phone. Android's density does not change with "
-                   + "the panel, so a larger one shows more rather than bigger.")
+                Text("这块面板在虚拟机启动时构建，所以改一次就要付一次冷启动；下次保存会替换掉按旧尺寸保存的虚拟机——改回去又要一次。尺寸会取八的倍数。越大越慢：每个像素都由模拟出来的手机绘制。安卓的屏幕密度不随面板变化，所以面板变大是显示更多内容，而不是把画面放大。")
             }
 
             Section {
-                Text("Touch is always on. The keyboard and the rotate control are "
-                   + "in the pill at the bottom of the guest's screen; a gamepad "
-                   + "and a pointer are not wired through yet.")
+                Text("触摸始终开启。键盘和旋转控件在安卓界面底部的那条胶囊里；手柄和鼠标还没有接进去。")
                     .font(.footnote).foregroundStyle(.secondary)
             } header: {
-                Text("Controls")
+                Text("操控")
             }
         }
         .huskForm()
-        .navigationTitle("Input")
+        .navigationTitle("输入")
     }
 
     /// The panel the guest actually has, which only means anything while there
@@ -546,30 +523,25 @@ struct NetworkSettings: View {
     var body: some View {
         HuskForm {
             Section {
-                Toggle("Keep the network across saves", isOn: $keepNetwork)
+                Toggle("保存后保留网络", isOn: $keepNetwork)
                     .onChange(of: keepNetwork) { v in
                         UserDefaults.standard.set(v, forKey: "husk.keepNetwork")
                     }
             } footer: {
                 Text(keepNetwork
-                     ? "Saving closes apps but leaves Android's framework running, so "
-                     + "the network still works after a restore."
-                     : "Saving stops the framework too. Clears every GPU resource, "
-                     + "which is steadier — but the network may not come back until a "
-                     + "cold boot.")
+                     ? "保存会关掉应用，但让安卓框架继续运行，所以恢复后网络还能用。"
+                     : "保存时连框架也停掉，并清空所有 GPU 资源，更稳——但网络可能要到冷启动后才恢复。")
             }
 
             Section {
-                Text("Android reaches the internet through a virtual ethernet card "
-                   + "on QEMU's own network. Nothing on your phone's network can see "
-                   + "the guest, and the guest cannot see it.")
+                Text("安卓通过 QEMU 自建网络里的虚拟以太网卡上网。你手机网络上的设备看不到安卓，安卓也看不到它们。")
                     .font(.footnote).foregroundStyle(.secondary)
             } header: {
-                Text("How it connects")
+                Text("连接方式")
             }
         }
         .huskForm()
-        .navigationTitle("Network")
+        .navigationTitle("网络")
     }
 }
 
@@ -585,71 +557,71 @@ struct JITLessSettings: View {
     var body: some View {
         HuskForm {
             Section {
-                Toggle("Play without JIT", isOn: $jitless)
+                Toggle("无 JIT 游玩", isOn: $jitless)
                 if cacheBytes > 0 {
-                    DetailRow(label: "Converted games", value: ByteCountFormatter.string(fromByteCount: cacheBytes, countStyle: .file), mono: false)
+                    DetailRow(label: "已转换游戏", value: ByteCountFormatter.string(fromByteCount: cacheBytes, countStyle: .file), mono: false)
                     Button(role: .destructive) {
                         JITLess.clearCache(); cacheBytes = JITLess.cacheBytes
-                    } label: { Label("Remove Converted Games", systemImage: "trash") }
+                    } label: { Label("移除已转换游戏", systemImage: "trash") }
                 }
             }
             .onAppear { cacheBytes = JITLess.cacheBytes }
 
             Section {
                 if let info = certificate.info {
-                    DetailRow(label: "Team", value: info.teamID)
-                    DetailRow(label: "Expires", value: info.expires.formatted(date: .abbreviated, time: .shortened), mono: false)
+                    DetailRow(label: "团队", value: info.teamID)
+                    DetailRow(label: "到期", value: info.expires.formatted(date: .abbreviated, time: .shortened), mono: false)
                     if info.expires < Date() {
-                        Text("This certificate has expired. Refresh Husk in your store, then import its certificate again.")
+                        Text("证书已过期。请在商店里刷新 Husk，然后重新导入它的证书。")
                             .font(.caption).foregroundStyle(.orange)
                     }
                 } else {
-                    DetailRow(label: "Certificate", value: "not imported", mono: false)
+                    DetailRow(label: "证书", value: "未导入", mono: false)
                 }
                 ForEach(SigningCertificate.Store.allCases) { store in
                     Button {
                         certificate.requestFromStore(store)
-                    } label: { Label("Import from \(store.title)", systemImage: "arrow.down.circle") }
+                    } label: { Label("从 \(store.title) 导入", systemImage: "arrow.down.circle") }
                 }
                 Button {
                     HuskFilePicker.present(types: [.pkcs12, .data], multiple: false, asCopy: true, onPick: { urls in
                         guard let url = urls.first else { return }
                         let scoped = url.startAccessingSecurityScopedResource()
                         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                        guard let data = try? Data(contentsOf: url) else { certificate.lastError = "That file could not be read."; return }
+                        guard let data = try? Data(contentsOf: url) else { certificate.lastError = "无法读取该文件。"; return }
                         p12Password = ""
                         pickedP12 = data
                     }, onFail: { certificate.lastError = $0 })
-                } label: { Label("Import .p12 File", systemImage: "doc.badge.plus") }
+                } label: { Label("导入 .p12 文件", systemImage: "doc.badge.plus") }
                 if certificate.info != nil {
-                    Button(role: .destructive) { certificate.remove() } label: { Label("Remove Certificate", systemImage: "trash") }
+                    Button(role: .destructive) { certificate.remove() } label: { Label("移除证书", systemImage: "trash") }
                 }
                 if let why = certificate.lastError {
                     Text(why).font(.caption).foregroundStyle(.orange)
                 }
             } header: {
-                Text("Certificate")
+                Text("证书")
             }
         }
         .huskForm()
-        .navigationTitle("Play without JIT")
+        .navigationTitle("无 JIT 游玩")
         .sheet(isPresented: Binding(get: { pickedP12 != nil }, set: { if !$0 { pickedP12 = nil } })) {
             NavigationView {
                 Form {
                     Section {
-                        SecureField("Password", text: $p12Password)
+                        SecureField("密码", text: $p12Password)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                     } footer: {
-                        Text("Enter the password for the private key. Leave it blank if no password is required.")
+                        Text("输入私钥密码。没有设密码就留空。")
                     }
                 }
-                .navigationTitle("Certificate Password")
+                .navigationTitle("证书密码")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { pickedP12 = nil } }
+                    ToolbarItem(placement: .cancellationAction) { Button("取消") { pickedP12 = nil } }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Import") {
+                        Button("导入") {
                             if let data = pickedP12 { certificate.importP12(data, password: p12Password) }
                             pickedP12 = nil
                         }
@@ -687,61 +659,59 @@ struct JITSettings: View {
             .listRowBackground(Color.clear)
 
             Section {
-                Picker("Method", selection: $jit.method) {
+                Picker("方式", selection: $jit.method) {
                     ForEach(JITMethod.allCases) { Text($0.title).tag($0) }
                 }
                 DetailRow(label: "StikDebug",
-                          value: JITBootstrap.isStikDebugInstalled ? "installed" : "not found", mono: false)
+                          value: JITBootstrap.isStikDebugInstalled ? "已安装" : "未找到", mono: false)
                 DetailRow(label: "TrollStore",
-                          value: JITBootstrap.isTrollStoreInstalled ? "installed" : "not found", mono: false)
-                DetailRow(label: "Installed with TrollStore",
-                          value: JITBootstrap.isInstalledWithTrollStore ? "yes" : "no", mono: false)
-                DetailRow(label: "Jailbreak",
-                          value: JITBootstrap.debuggedAtLaunch ? "JIT allowed for apps"
-                               : JITBootstrap.isJailbroken ? "found" : "not found", mono: false)
-                DetailRow(label: "Built-in pairing", value: pairingLabel, mono: false)
+                          value: JITBootstrap.isTrollStoreInstalled ? "已安装" : "未找到", mono: false)
+                DetailRow(label: "用 TrollStore 安装",
+                          value: JITBootstrap.isInstalledWithTrollStore ? "是" : "否", mono: false)
+                DetailRow(label: "越狱",
+                          value: JITBootstrap.debuggedAtLaunch ? "已允许应用使用 JIT"
+                               : JITBootstrap.isJailbroken ? "found" : "未找到", mono: false)
+                DetailRow(label: "内置配对", value: pairingLabel, mono: false)
                 Button {
                     jit.showSetup = true
                 } label: {
-                    Label("Set up JIT", systemImage: "wand.and.stars")
+                    Label("配置 JIT", systemImage: "wand.and.stars")
                 }
             } header: {
-                Text("Other Ways to Turn On JIT")
+                Text("其他开启 JIT 的方式")
             } footer: {
                 Text(jit.method == .automatic
-                     ? jit.automaticDescription + " Built-in StikJIT needs iOS 26, LocalDevVPN, and a "
-                       + "pairing file, which Husk can make itself on iOS 27."
-                     : HuskBuiltInJIT.unavailableReason ?? "Built-in StikJIT needs LocalDevVPN and a pairing "
-                       + "file, which Husk can make itself on iOS 27.")
+                     ? jit.automaticDescription + "内置 StikJIT 需要 iOS 26、LocalDevVPN 和配对文件；在 iOS 27 上 Husk 可以自己生成配对文件。"
+                     : HuskBuiltInJIT.unavailableReason ?? "内置 StikJIT 需要 LocalDevVPN 和配对文件；在 iOS 27 上 Husk 可以自己生成配对文件。")
             }
 
             Section {
-                DetailRow(label: "Debugger",
-                          value: JITBootstrap.isDebuggerAttached ? "attached" : "not attached",
+                DetailRow(label: "调试器",
+                          value: JITBootstrap.isDebuggerAttached ? "已连接" : "未连接",
                           mono: false)
-                DetailRow(label: "Executable memory",
-                          value: JITBootstrap.isLive ? "granted" : "not claimed", mono: false)
+                DetailRow(label: "可执行内存",
+                          value: JITBootstrap.isLive ? "已取得" : "未取得", mono: false)
                 // The two routes, named separately. Either one is enough, and
                 // when someone reports "JIT does not work" these two rows are
                 // the whole diagnosis.
-                DetailRow(label: "Trap servicer",
-                          value: husk_ios_jit_self_route() != nil ? "not needed"
-                               : JITBootstrap.prewarmed ? "answering" : "not answering",
+                DetailRow(label: "Trap 服务",
+                          value: husk_ios_jit_self_route() != nil ? "不需要"
+                               : JITBootstrap.prewarmed ? "有响应" : "无响应",
                           mono: false)
                 if let route = husk_ios_jit_self_route() {
-                    DetailRow(label: "Made by Husk",
-                              value: String(cString: route) == "MAP_JIT" ? "MAP_JIT (dynamic-codesigning)" : "plain memory (debugged or jailbroken)",
+                    DetailRow(label: "由 Husk 制作",
+                              value: String(cString: route) == "MAP_JIT" ? "MAP_JIT（动态代码签名）" : "普通内存（已调试或越狱）",
                               mono: false)
                 }
                 // Cached answer only: running the probe from a view body
                 // could freeze the app (see JITBootstrap.mapJITWorks).
                 DetailRow(label: "MAP_JIT",
-                          value: JITBootstrap.deviceEnforcesTXM ? "not used (TXM)"
+                          value: JITBootstrap.deviceEnforcesTXM ? "未使用（TXM）"
                                : JITBootstrap.mapJITResult.map { $0 ? "executes" : "refused" }
-                                 ?? "not tested",
+                                 ?? "未测试",
                           mono: false)
-                DetailRow(label: "Debugger after setup",
-                          value: JITBootstrap.detached ? "detached" : "attached",
+                DetailRow(label: "配置后保持调试器",
+                          value: JITBootstrap.detached ? "已断开" : "已连接",
                           mono: false)
                 if let why = JITBootstrap.lastFailure {
                     Text(why).font(.caption).foregroundStyle(.orange)
@@ -750,75 +720,63 @@ struct JITSettings: View {
                     Button {
                         jit.enable()
                     } label: {
-                        Label("Enable JIT with \(jit.resolvedMethod.title)", systemImage: "bolt.fill")
+                        Label("用 \(jit.resolvedMethod.title) 开启 JIT", systemImage: "bolt.fill")
                     }
                     .disabled(jit.busy)
                     Button {
                         _ = JITBootstrap.requestTrollStoreAttach()
                     } label: {
-                        Label("Enable JIT with TrollStore", systemImage: "sparkles")
+                        Label("用 TrollStore 开启 JIT", systemImage: "sparkles")
                     }
                 }
             } header: {
                 Text("JIT")
             } footer: {
-                Text("Husk needs memory it can write and then execute, which on iOS "
-                   + "takes an attached debugger. There are two ways to get it: a "
-                   + "debugger that services trap requests, or a MAP_JIT mapping, "
-                   + "which the kernel allows any debugged process. Either one is "
-                   + "enough — which is available depends on the device and the iOS "
-                   + "version, so Husk tests both rather than assuming.")
+                Text("Husk 需要可写又可执行的内存，在 iOS 上这要有一个附加的调试器。有两条路：能响应 trap 请求的调试器，或者 MAP_JIT 映射——内核允许任何被调试的进程使用后者。两者有一个就够；哪一个可用取决于机型和 iOS 版本，所以 Husk 会逐项实测，而不是假设。")
             }
 
             if JITBootstrap.isInstalledWithTrollStore {
                 Section {
-                    Toggle("Turn On JIT with TrollStore at Launch", isOn: $trollStoreJIT)
+                    Toggle("启动时用 TrollStore 开启 JIT", isOn: $trollStoreJIT)
                 } footer: {
-                    Text("Each time Husk opens without JIT, it asks TrollStore to turn it on. TrollStore's URL Scheme setting must be on.")
+                    Text("每次在没有 JIT 的情况下打开 Husk，它都会请 TrollStore 开启 JIT。需打开 TrollStore 的 URL Scheme 设置。")
                 }
             }
 
             Section {
-                Toggle("Turn On JIT at Launch", isOn: $autoJIT)
+                Toggle("启动时开启 JIT", isOn: $autoJIT)
                     .disabled(!HuskBuiltInJIT.isAvailable)
             } footer: {
                 Text(HuskBuiltInJIT.isAvailable
-                     ? "Each time Husk opens without JIT, it asks the built-in StikJIT to turn it on, so games are ready "
-                       + "without a tap. Needs StikJIT set up once (paired) first."
-                     : "Needs the built-in StikJIT, which is available on iOS 26 and later.")
+                     ? "每次在没有 JIT 的情况下打开 Husk，它都会请内置 StikJIT 开启 JIT，游戏就绪不用手点。前提是 StikJIT 已配对配置过一次。"
+                     : "需要内置 StikJIT，它在 iOS 26 及更新版本上可用。")
             }
 
             Section {
-                Toggle("Start Android on launch", isOn: $autoStart)
+                Toggle("启动时开启安卓", isOn: $autoStart)
                     .onChange(of: autoStart) { v in
                         UserDefaults.standard.set(v, forKey: "husk.autoStart")
                     }
             } footer: {
-                Text("Boots the guest as soon as Husk opens, when JIT is available.")
+                Text("JIT 可用时，Husk 一打开就启动安卓。")
             }
 
             Section {
-                Toggle("Keep debugger attached", isOn: $keepAttached)
+                Toggle("保持调试器连接", isOn: $keepAttached)
                     .onChange(of: keepAttached) { v in JITBootstrap.keepDebuggerAttached = v }
             } footer: {
-                Text("Off by default. Husk detaches StikDebug as soon as the "
-                   + "JIT region is held, because a debugger that iOS has suspended "
-                   + "stops the whole app the next time it is needed. Turn this on "
-                   + "only to collect StikDebug's own logs.")
+                Text("默认关闭。JIT 区域一旦占住，Husk 就断开 StikDebug，因为被 iOS 挂起的调试器下次要用时会把整个应用卡死。只有要收集 StikDebug 自己的日志时才需要打开。")
             }
 
             Section {
-                Text("APKs install from the Library's + button or from the Files tab. "
-                   + "Split sets — a base APK plus its config pieces — must be picked "
-                   + "together; installing the base alone fails on missing native "
-                   + "libraries.")
+                Text("从资源库的 + 按钮或“文件”标签页安装 APK。拆分安装包——一个基础 APK 加若干配置包——必须一起选中；只装基础包会因缺少原生库而失败。")
                     .font(.footnote).foregroundStyle(.secondary)
             } header: {
-                Text("Sideloading")
+                Text("侧载")
             }
         }
         .huskForm()
-        .navigationTitle("JIT & sideload")
+        .navigationTitle("JIT 与侧载")
     }
 }
 
@@ -840,7 +798,7 @@ struct SavedMachineSettings: View {
     var body: some View {
         HuskForm {
             Section {
-                Toggle("Save automatically", isOn: $autoSave)
+                Toggle("自动保存", isOn: $autoSave)
                     .onChange(of: autoSave) { v in
                         UserDefaults.standard.set(v, forKey: "husk.autoSave")
                         HuskLog.log("ui", v ? "automatic saving on" : "automatic saving off")
@@ -848,20 +806,17 @@ struct SavedMachineSettings: View {
                 Button {
                     QemuRunner.shared.saveState(reason: "asked from settings")
                 } label: {
-                    Label(runner.isSavingState ? "Saving…" : "Save now",
+                    Label(runner.isSavingState ? "正在保存…" : "立即保存",
                           systemImage: "externaldrive.badge.checkmark")
                 }
                 .disabled(runner.isSavingState)
             } footer: {
-                Text("Husk restores a saved machine instead of booting it, which takes "
-                   + "seconds rather than minutes. The picture freezes while it writes. "
-                   + "With this off, nothing saves by itself — including after an "
-                   + "install.")
+                Text("Husk 恢复已保存的虚拟机而不重新启动，几秒就能用，不必等上几分钟。写入时画面会停住。关掉这一项就完全不会自动保存——安装应用之后也不会。")
             }
 
             Section {
                 Button(role: .destructive) { askWhichToDelete = true } label: {
-                    Label("Delete saved machine", systemImage: "trash")
+                    Label("删除已保存的虚拟机", systemImage: "trash")
                 }
                 .disabled(!QemuRunner.shared.hasSnapshot)
                 if let deleteResult {
@@ -869,26 +824,24 @@ struct SavedMachineSettings: View {
                 }
             } footer: {
                 Text(QemuRunner.shared.hasSnapshot
-                     ? "Currently saved: "
+                     ? "当前已保存："
                      + ((QemuRunner.shared.snapshotDisplay ?? "sw").contains("gl")
                         ? "GPU" : "software") + "."
-                     : "Nothing is saved, so Android boots from cold.")
+                     : "什么都没保存，安卓只能冷启动。")
             }
 
             Section {
-                Toggle("Download pre-booted snapshot", isOn: $useSnapshot)
+                Toggle("下载预启动快照", isOn: $useSnapshot)
                     .onChange(of: useSnapshot) { v in
                         UserDefaults.standard.set(v, forKey: "husk.downloadSnapshot")
                     }
             } footer: {
-                Text("Adds about 2 GB to the first download. It was captured on the "
-                   + "software renderer, so it is not used on GPU — which cold-boots "
-                   + "once and then saves its own.")
+                Text("首次下载会多出约 2 GB。这份镜像是在软件渲染器上抓取的，因此 GPU 模式用不到它——GPU 模式会冷启动一次，之后保存自己的快照。")
             }
 
             Section {
                 Button(role: .destructive) { askRemoveAndroid = true } label: {
-                    Label("Remove Android", systemImage: "trash.slash")
+                    Label("移除安卓", systemImage: "trash.slash")
                 }
                 .disabled(runner.isRunning || androidBytes == 0)
                 if let removeResult {
@@ -896,45 +849,44 @@ struct SavedMachineSettings: View {
                 }
             } footer: {
                 Text(androidBytes > 0
-                     ? "Android's system, its data and the saved machine take \(ByteCountFormatter.string(fromByteCount: androidBytes, countStyle: .file)). "
-                     + "Apps and games on the translation layer do not need them. Android downloads again the next time it is started."
-                     : "Android is not downloaded.")
+                     ? "安卓系统、它的数据和已保存的虚拟机共占用 \(ByteCountFormatter.string(fromByteCount: androidBytes, countStyle: .file))。"
+                     + "翻译层上的应用和游戏不需要它们。安卓下次启动时会重新下载。"
+                     : "安卓尚未下载。")
             }
 
             Section {
-                Toggle("Ask about Android updates", isOn: $askUpdates)
+                Toggle("询问安卓更新", isOn: $askUpdates)
             } footer: {
-                Text("When a new Android image or snapshot is published, Husk asks once whether to download it. "
-                   + "Never asked before Android has been downloaded.")
+                Text("有新的安卓镜像或快照发布时，Husk 会问一次要不要下载。在安卓下载完成之前不会询问。")
             }
         }
         .huskForm()
-        .navigationTitle("Saved machine")
-        .confirmationDialog("Which saved machine?", isPresented: $askWhichToDelete,
+        .navigationTitle("已保存的虚拟机")
+        .confirmationDialog("用哪个已保存的虚拟机？", isPresented: $askWhichToDelete,
                             titleVisibility: .visible) {
-            Button("GPU machine", role: .destructive) { forget("gl", "GPU") }
-            Button("Software machine", role: .destructive) { forget("sw", "software") }
-            Button("Cancel", role: .cancel) { }
+            Button("GPU 虚拟机", role: .destructive) { forget("gl", "GPU") }
+            Button("软件虚拟机", role: .destructive) { forget("sw", "software") }
+            Button("取消", role: .cancel) { }
         } message: {
-            Text("Android will boot from cold once, then save a new one.")
+            Text("安卓会冷启动一次，之后保存一份新的快照。")
         }
-        .confirmationDialog("Remove Android?", isPresented: $askRemoveAndroid, titleVisibility: .visible) {
-            Button("Remove Android", role: .destructive) {
+        .confirmationDialog("移除安卓？", isPresented: $askRemoveAndroid, titleVisibility: .visible) {
+            Button("移除安卓", role: .destructive) {
                 let freed = GuestImage.shared.removeAll()
                 androidBytes = GuestImage.shared.androidBytes
                 removeResult = "Freed \(ByteCountFormatter.string(fromByteCount: freed, countStyle: .file))."
             }
-            Button("Cancel", role: .cancel) { }
+            Button("取消", role: .cancel) { }
         } message: {
-            Text("Everything installed or saved inside Android is deleted. Translation layer apps keep their data.")
+            Text("安卓内安装或保存的一切都会被删除。翻译层应用的数据会保留。")
         }
     }
 
     private func forget(_ mode: String, _ name: String) {
         if QemuRunner.shared.forgetSnapshot(mode: mode) {
-            deleteResult = "Deleted the \(name) machine. The next launch boots from cold."
+            deleteResult = "已删除 \(name) 虚拟机。下次启动会冷启动。"
         } else {
-            deleteResult = "No \(name) machine is saved, so nothing was deleted."
+            deleteResult = "没有保存 \(name) 虚拟机，所以什么都没删。"
         }
     }
 }
@@ -954,20 +906,18 @@ struct AppearanceSettings: View {
     var body: some View {
         HuskForm {
             Section {
-                Picker("Appearance", selection: $appearance) {
+                Picker("外观", selection: $appearance) {
                     ForEach(Theme.Appearance.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .onChange(of: appearance) { v in
                     HuskLog.log("ui", "appearance: \(v.rawValue)")
                 }
-                Toggle("Holiday Decorations", isOn: $holiday)
+                Toggle("节日装饰", isOn: $holiday)
             } header: {
-                Text("Theme")
+                Text("主题")
             } footer: {
-                Text("System follows the phone: light by day, dark by night. The guest's own "
-                   + "screen stays dark either way — it is a picture of another phone. "
-                   + "Holiday decorations appear from December to early January.")
+                Text("系统跟随手机：白天浅色，夜里深色。安卓自己的界面始终是深色的——那只是另一台手机的图像。节日装饰只在 12 月到次年 1 月初出现。")
             }
 
             Section {
@@ -985,12 +935,12 @@ struct AppearanceSettings: View {
                 }
                 .padding(.vertical, 6)
 
-                ColorPicker("Custom Colour", selection: $custom, supportsOpacity: false)
+                ColorPicker("自定义颜色", selection: $custom, supportsOpacity: false)
                     .onChange(of: custom) { theme.accentColor = $0 }
             } header: {
-                Text("Accent Colour")
+                Text("强调色")
             } footer: {
-                Text("Tints buttons, switches and selected states throughout the app.")
+                Text("给全应用的按钮、开关和选中状态上色。")
             }
 
             Section {
@@ -1021,13 +971,12 @@ struct AppearanceSettings: View {
                 }
                 .padding(.vertical, 6)
             } header: {
-                Text("App Icon")
+                Text("应用图标")
             } footer: {
-                Text("Automatic follows the system appearance — light, dark and tinted. The others pin "
-                   + "one look. iOS shows its own confirmation after a change; that alert cannot be turned off.")
+                Text("自动：跟随系统外观——浅色、深色与着色。其余选项固定一种外观。切换后 iOS 会自己弹一个确认框，那个提示关不掉。")
             }
         }
-        .navigationTitle("Appearance")
+        .navigationTitle("外观")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -1060,7 +1009,7 @@ struct AboutSettings: View {
                 VStack(spacing: 8) {
                     HuskMark(size: 84)
                     Text("Husk").font(.title2.weight(.semibold))
-                    Text("Version \(Bundle.main.version)")
+                    Text("版本 \(Bundle.main.version)")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -1069,9 +1018,9 @@ struct AboutSettings: View {
             }
 
             Section {
-                LabeledContent("Build", value: Bundle.main.commit)
-                LabeledContent("Guest image", value: GuestImage.imageVersion)
-                LabeledContent("Renderer",
+                LabeledContent("构建版本", value: Bundle.main.commit)
+                LabeledContent("安卓镜像", value: GuestImage.imageVersion)
+                LabeledContent("渲染器",
                                value: runner.displayKind == .gl ? "GPU"
                                     : runner.displayKind == .software ? "CPU"
                                     : "Not started")
@@ -1080,30 +1029,27 @@ struct AboutSettings: View {
             Section {
                 Toggle(isOn: $devInfo) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Developer Info")
-                        Text("Technical detail in the Android Translation Layer screens: "
-                           + "library reports, device checks and run logs.")
+                        Text("开发者信息")
+                        Text("安卓翻译层页面里的技术细节：库报告、设备检查和运行日志。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 if devInfo {
                     NavigationLink { TLChecksView() } label: {
-                        Label("Device Checks", systemImage: "stethoscope")
+                        Label("设备检查", systemImage: "stethoscope")
                     }
                     NavigationLink { MassTestView() } label: {
-                        Label("Mass Test", systemImage: "square.stack.3d.down.forward")
+                        Label("批量测试", systemImage: "square.stack.3d.down.forward")
                     }
                 }
                 Button { showLogs = true } label: {
-                    Label("Open Console", systemImage: "terminal")
+                    Label("打开控制台", systemImage: "terminal")
                 }
             } footer: {
-                Text("Husk runs unmodified Android APKs in a real Android system on your iPhone. "
-                   + "The console shows Husk's live log, the guest's serial output and QEMU's own "
-                   + "output — the three files any problem here is diagnosed from.")
+                Text("Husk 在 iPhone 上的真实安卓系统里运行未经修改的安卓 APK。控制台会显示 Husk 的实时日志、安卓的串口输出和 QEMU 自身的输出——这里出任何问题都靠这三个文件来诊断。")
             }
         }
-        .navigationTitle("About")
+        .navigationTitle("关于")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showLogs) { LogView() }
     }

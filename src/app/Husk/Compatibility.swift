@@ -25,7 +25,7 @@ final class CompatibilityStore: ObservableObject {
     @Published private(set) var maintenance = false
 
     static let maintenanceMessage =
-        "Our database is currently under maintenance. The app list will be unavailable, but all submitted reports and such will be added to the database once it\u{2019}s restored."
+        "我们的数据库正在维护中，暂时看不到应用列表；已提交的报告等数据库恢复后会补进去。"
 
     /// Whether an answer is the site saying its database is down (rather than the site being unreachable).
     static func isMaintenance(_ http: HTTPURLResponse, _ data: Data) -> Bool {
@@ -303,18 +303,18 @@ struct CompatibilitySection: View {
                 }
                 .padding(.vertical, 2)
                 if entry.community.reports > 0 {
-                    LabeledContent("Player Reports", value: "\(entry.community.reports)")
+                    LabeledContent("玩家报告", value: "\(entry.community.reports)")
                 }
             } else {
-                Text("Not on the list yet. Be the first to say how it runs.")
+                Text("还不在列表里。来做第一个报告运行情况的人。")
                     .font(.footnote).foregroundStyle(.secondary)
             }
-            Button { reporting = subject } label: { Label("Report How It Ran", systemImage: "square.and.pencil") }
-            Link(destination: compat.pageURL(subject.package)) { Label("Open on itslevii.dev", systemImage: "safari") }
+            Button { reporting = subject } label: { Label("报告运行情况", systemImage: "square.and.pencil") }
+            Link(destination: compat.pageURL(subject.package)) { Label("在 itslevii.dev 打开", systemImage: "safari") }
         } header: {
-            Text("Compatibility")
+            Text("兼容性")
         } footer: {
-            if entry?.official != nil { Text("Tested by the Husk team on an iPhone.") }
+            if entry?.official != nil { Text("Husk 团队在 iPhone 上实测过。") }
         }
     }
 }
@@ -340,7 +340,7 @@ struct CompatReportSheet: View {
                     ForEach([CompatibilityStore.Status.works, .opens, .broken], id: \.self) { s in
                         Button { status = s } label: {
                             HStack {
-                                Label(s == .opens ? "Opens, but Has Problems" : s.label, systemImage: s.symbol)
+                                Label(s == .opens ? "能打开，但有问题" : s.label, systemImage: s.symbol)
                                     .foregroundStyle(.primary)
                                 Spacer()
                                 if status == s { Image(systemName: "checkmark").foregroundStyle(.tint) }
@@ -348,29 +348,29 @@ struct CompatReportSheet: View {
                         }
                     }
                 } header: {
-                    Text(subject.afterPlaying ? "How did \(subject.name) run?" : "How does \(subject.name) run?")
+                    Text(subject.afterPlaying ? "\(subject.name) 运行得怎么样？" : "\(subject.name) 运行得怎么样？")
                 }
-                Section("Notes") {
+                Section("备注") {
                     if #available(iOS 16, *) {
-                        TextField("What worked, what didn\u{2019}t, how far you got", text: $notes, axis: .vertical)
+                        TextField("哪些能跑、哪些不能、跑到哪一步", text: $notes, axis: .vertical)
                             .lineLimit(3...8)
                     } else {
                         TextEditor(text: $notes).frame(minHeight: 80)
                     }
                 }
                 Section {
-                    TextField("Anonymous", text: $author)
+                    TextField("匿名", text: $author)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 } header: {
-                    Text("Your Name")
+                    Text("你的名字")
                 } footer: {
-                    Text("Sent with it: \(CompatibilityStore.device), iOS \(UIDevice.current.systemVersion), Husk build \(CompatibilityStore.build), \(JITLess.enabled ? "Play without JIT" : "JIT from \(CompatibilityStore.jitMethod)"). It shows on itslevii.dev for everyone.")
+                    Text("随报告一起发送：\(CompatibilityStore.device)、iOS \(UIDevice.current.systemVersion)、Husk 构建号 \(CompatibilityStore.build)、\(JITLess.enabled ? "无 JIT 游玩" : "JIT 方式：\(CompatibilityStore.jitMethod)")。它会在 itslevii.dev 上对所有公开。")
                 }
                 Section {
-                    Toggle("Attach my log", isOn: $attachLog)
+                    Toggle("附上我的日志", isOn: $attachLog)
                 } footer: {
-                    Text("Your Husk log helps the developer see what went wrong. Only moderators can read it.")
+                    Text("你的 Husk 日志能帮开发者看清问题所在。只有管理员能读。")
                 }
                 if let error {
                     Section { Text(error).foregroundStyle(.red) }
@@ -379,21 +379,21 @@ struct CompatReportSheet: View {
                     Section {
                         Label { Text(queued).fixedSize(horizontal: false, vertical: true) }
                             icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
-                    } header: { Text("Report Saved") }
+                    } header: { Text("报告已保存") }
                 }
             }
-            .navigationTitle(sent ? "Thanks!" : "Report")
+            .navigationTitle(sent ? "谢谢！" : "Report")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(subject.afterPlaying ? "Not Now" : "Cancel") {
+                    Button(subject.afterPlaying ? "暂不" : "Cancel") {
                         if subject.afterPlaying { CompatibilityStore.shared.markAsked(subject.package) }
                         dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if sending { ProgressView() } else {
-                        Button("Send") { send() }.disabled(status == nil)
+                        Button("发送") { send() }.disabled(status == nil)
                     }
                 }
             }

@@ -58,10 +58,10 @@ struct ItemStatus: Equatable {
     let label: String
     let color: Color
 
-    static let plays = ItemStatus(label: "Plays", color: .green)
-    static let opens = ItemStatus(label: "Opens", color: .orange)
-    static let broken = ItemStatus(label: "Broken", color: .red)
-    static let protected = ItemStatus(label: "Protected", color: .gray)
+    static let plays = ItemStatus(label: "能玩", color: .green)
+    static let opens = ItemStatus(label: "能打开", color: .orange)
+    static let broken = ItemStatus(label: "无法运行", color: .red)
+    static let protected = ItemStatus(label: "受保护", color: .gray)
 }
 
 extension LibraryItem {

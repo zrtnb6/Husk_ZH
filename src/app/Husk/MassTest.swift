@@ -75,8 +75,8 @@ final class MassTest: ObservableObject {
     // MARK: - Starting and stopping
 
     func start() {
-        guard let files = Self.apks(), !files.isEmpty else { status = "Put APKs in the DeveloperTesting folder first."; return }
-        guard !ranThisProcess else { status = "A test is already running in this session."; return }
+        guard let files = Self.apks(), !files.isEmpty else { status = "请先把 APK 放进 DeveloperTesting 文件夹。"; return }
+        guard !ranThisProcess else { status = "本次运行中已有测试在进行。"; return }
         if husk_native_loaded_apk() != nil { husk_native_unload() }
         ranThisProcess = true
         state = State(queue: files, index: 0, results: [], appIDs: [:], launched: false, startedAt: Date())
@@ -96,8 +96,8 @@ final class MassTest: ObservableObject {
     /// A new test of only those.
     func retestFailures() {
         let files = failures
-        guard !files.isEmpty else { status = "No failures to retest."; return }
-        guard !ranThisProcess else { status = "A test is already running in this session."; return }
+        guard !files.isEmpty else { status = "没有需要重测的失败项。"; return }
+        guard !ranThisProcess else { status = "本次运行中已有测试在进行。"; return }
         if husk_native_loaded_apk() != nil { husk_native_unload() }
         ranThisProcess = true
         let ids = state?.appIDs ?? [:]
@@ -122,7 +122,7 @@ final class MassTest: ObservableObject {
         if s.launched {
             // Played in the last run and never written down: Husk did not survive it.
             let file = s.queue[s.index]
-            var outcome = "Husk closed without a record (iOS memory limit, or swiped away)"
+            var outcome = "Husk 关闭时没留下记录（iOS 内存上限，或被划掉）"
             var diagnosis = ""
             var lines = Self.crashBlock(of: CrashReport.previousLogURL) + ["--- end of that run's log ---"] + Self.tail(of: CrashReport.previousLogURL, 60)
             if let r = crash.pending {
@@ -305,33 +305,33 @@ struct MassTestView: View {
         List {
             Section {
                 if let files {
-                    Text(files.isEmpty ? "The DeveloperTesting folder is empty." : "\(files.count) apps in DeveloperTesting.")
+                    Text(files.isEmpty ? "DeveloperTesting 文件夹是空的。" : "DeveloperTesting 里有 \(files.count) 个应用。")
                 } else {
-                    Text("Make a folder named DeveloperTesting in Husk's folder (Files > On My iPhone > Husk) and put the APKs to test in it: an APK each, or a folder per app with its base and split APKs.")
+                    Text("在 Husk 的文件夹里（文件 > 我的 iPhone > Husk）建一个名为 DeveloperTesting 的文件夹，把待测试的 APK 放进去：每个应用一个 APK，或者每个应用一个文件夹，里面放它的基础包和拆分包。")
                         .foregroundStyle(.secondary)
                 }
                 if let s = test.state {
-                    Text(test.active ? "In progress: \(s.results.count) of \(s.queue.count) done." : "Last test: \(s.results.count) of \(s.queue.count) done.")
+                    Text(test.active ? "进行中：已完成 \(s.results.count) / \(s.queue.count)。" : "上次测试：已完成 \(s.results.count) / \(s.queue.count)。")
                 }
                 if !test.status.isEmpty { Text(test.status).font(.caption).foregroundStyle(.secondary) }
             } footer: {
-                Text("Each app is played once JIT is on, watched for 15 seconds, and written down; then Husk closes. Open Husk again for the next one. At the end the results file is offered to share.")
+                Text("开启 JIT 后，每个应用依次运行一次、观察 15 秒并记录，然后 Husk 关闭。再次打开 Husk 处理下一个。全部结束后会给出结果文件供分享。")
             }
             Section {
                 if test.active {
-                    Button("Stop", role: .destructive) { test.stop() }
+                    Button("停止", role: .destructive) { test.stop() }
                 } else {
-                    Button("Start Mass Test") { test.start() }.disabled((files ?? []).isEmpty)
+                    Button("开始批量测试") { test.start() }.disabled((files ?? []).isEmpty)
                     if !test.failures.isEmpty {
-                        Button("Retest \(test.failures.count) Failures") { test.retestFailures() }
+                        Button("重新测试 \(test.failures.count) 个失败项") { test.retestFailures() }
                     }
                 }
                 if FileManager.default.fileExists(atPath: MassTest.resultsURL.path) {
-                    Button("Share Results") { test.writeReport(); share = true }
+                    Button("分享结果") { test.writeReport(); share = true }
                 }
             }
         }
-        .navigationTitle("Mass Test")
+        .navigationTitle("批量测试")
         .huskForm()
         .sheet(isPresented: $share) { ShareSheet(items: [MassTest.resultsURL]) }
     }

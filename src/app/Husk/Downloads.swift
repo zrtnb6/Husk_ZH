@@ -116,7 +116,7 @@ final class Downloads: ObservableObject {
         problem = nil
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard var url = URL(string: text.contains("://") ? text : "http://" + text), url.scheme?.hasPrefix("http") == true else {
-            problem = "That is not a web address."
+            problem = "这不是一个网址。"
             return
         }
         HuskLog.log("downloads", "adding \(url.absoluteString)")
@@ -127,7 +127,7 @@ final class Downloads: ObservableObject {
                 let path = f.path.split(separator: "/").map { $0.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String($0) }.joined(separator: "/")
                 return File(path: f.path, url: URL(string: "f/" + path, relativeTo: url)!.absoluteString, size: f.size)
             }
-            guard !files.isEmpty else { problem = "That folder is empty."; return }
+            guard !files.isEmpty else { problem = "这个文件夹是空的。"; return }
             start(Job(title: manifest.name.isEmpty ? (url.host ?? "Folder") : manifest.name, source: url.absoluteString, kind: .folder, files: files))
             return
         }
@@ -158,7 +158,7 @@ final class Downloads: ObservableObject {
         var job = new
         let need = job.files.filter { !$0.done }.reduce(Int64(0)) { $0 + max(0, $1.size - Self.onDisk(job.kind, $1.path)) }
         if let free = Self.freeSpace(), need > free {
-            problem = "This needs \(Self.bytes(need)) more and the device has \(Self.bytes(free)) free."
+            problem = "还差 \(Self.bytes(need))，设备只剩 \(Self.bytes(free)) 可用。"
             return
         }
         Self.settle(&job)
@@ -568,7 +568,7 @@ final class DirectDownloadDelegate: NSObject, URLSessionDataDelegate {
         let fm = FileManager.default
         try? fm.createDirectory(at: t.part.deletingLastPathComponent(), withIntermediateDirectories: true)
         if !fm.fileExists(atPath: t.part.path) { fm.createFile(atPath: t.part.path, contents: nil) }
-        guard let h = try? FileHandle(forWritingTo: t.part) else { t.error = "cannot write the file"; completionHandler(.cancel); return }
+        guard let h = try? FileHandle(forWritingTo: t.part) else { t.error = "无法写入文件"; completionHandler(.cancel); return }
         switch http.statusCode {
         case 206:
             // The rest, from where the .part ends.
@@ -587,7 +587,7 @@ final class DirectDownloadDelegate: NSObject, URLSessionDataDelegate {
             completionHandler(.cancel)
             return
         default:
-            t.error = "the server answered \(http.statusCode)"
+            t.error = "服务器返回了 \(http.statusCode)"
             try? h.close()
             completionHandler(.cancel)
             return
@@ -599,7 +599,7 @@ final class DirectDownloadDelegate: NSObject, URLSessionDataDelegate {
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
         guard let t = transfer(dataTask), let h = t.handle else { return }
-        do { try h.write(contentsOf: data) } catch { t.error = "cannot write: \(error.localizedDescription)"; dataTask.cancel(); return }
+        do { try h.write(contentsOf: data) } catch { t.error = "无法写入：\(error.localizedDescription)"; dataTask.cancel(); return }
         t.written += Int64(data.count)
         let now = Date()
         if now.timeIntervalSince(t.lastReport) > 0.5 {
@@ -787,7 +787,7 @@ enum ContinuedDownload {
             registered = pattern
         }
         let id = "\(bundle).downloads.\(UUID().uuidString.prefix(8))"
-        let request = BGContinuedProcessingTaskRequest(identifier: id, title: "Downloading \(title)", subtitle: "Starting…")
+        let request = BGContinuedProcessingTaskRequest(identifier: id, title: "正在下载 \(title)", subtitle: "正在启动…")
         request.strategy = .fail
         do {
             try BGTaskScheduler.shared.submit(request)

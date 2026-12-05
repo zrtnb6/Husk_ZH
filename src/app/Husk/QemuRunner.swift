@@ -602,9 +602,7 @@ final class QemuRunner: ObservableObject {
             }
 
             if !quiesced {
-                HuskLog.log("snap", "REFUSING to save: the GPU could not be quiesced, and "
-                                  + "saving with live 3D resources crashes the process "
-                                  + "outright. The guest is untouched.")
+                HuskLog.log("snap", "拒绝保存：GPU 无法静默，带着活动的 3D 资源去保存会直接把进程搞崩。安卓本身未受影响。")
                 QemuRunner.saveCompletion = nil
                 DispatchQueue.main.async {
                     QemuRunner.shared.isSavingState = false
@@ -1357,8 +1355,7 @@ final class QemuRunner: ObservableObject {
             // saves with the Android framework stopped, so the only host GPU
             // state left is state nothing will miss. See the virtio-gpu patches
             // in scripts/integrate_husk.sh for why that is sound.
-            HuskLog.log("qemu", "GPU display with snapshots: saving stops the "
-                              + "compositor first, and restoring starts it again")
+            HuskLog.log("qemu", "GPU 显示配快照：保存前先停合成器，恢复时再启动")
         }
 
         QemuRunner.bootGuestRes = QemuRunner.lastGuestRes
@@ -1658,7 +1655,7 @@ final class QemuRunner: ObservableObject {
                     // discipline has to live on the one path every save takes,
                     // not beside it.
                     DispatchQueue.main.async {
-                        QemuRunner.shared.saveState(reason: "Android is booted and settled")
+                        QemuRunner.shared.saveState(reason: "安卓已启动并稳定运行")
                     }
                 }
 
@@ -1797,8 +1794,7 @@ final class QemuRunner: ObservableObject {
                     if QemuRunner.bootCompletedAt == nil,
                        line.contains("sys.boot_completed=1") {
                         QemuRunner.bootCompletedAt = Date()
-                        HuskLog.log("snap", "Android reports boot_completed; "
-                                          + "will save the machine once it settles")
+                        HuskLog.log("snap", "安卓已上报 boot_completed；稳定后会保存虚拟机")
                     }
 
                     if let r = line.range(of: "HUSK-SETUP: ") ?? line.range(of: "HUSK-UI: ") {

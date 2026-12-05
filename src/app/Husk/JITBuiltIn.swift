@@ -75,8 +75,7 @@ enum HuskBuiltInJIT {
             return
         }
         guard let identifier = helperIdentifier else {
-            fail(2, "Husk's JIT helper is missing from this installation. Reinstall Husk, and keep "
-                  + "its app extensions if your sideloader asks, or use StikDebug.")
+            fail(2, "这个安装里缺少 Husk 的 JIT 助手。请重装 Husk 并在侧载工具询问时保留 App 扩展，或改用 StikDebug。")
             return
         }
         if NSClassFromString("NSExtension") == nil {
@@ -91,7 +90,7 @@ enum HuskBuiltInJIT {
         do { found = try factory.extension(withIdentifier: identifier) }
         catch {
             fail(2, "Husk's JIT helper (\(identifier)) could not be found: \(error.localizedDescription) "
-                  + "Reinstall Husk.")
+                  + "请重装 Husk。")
             return
         }
         guard let data = try? JSONEncoder().encode(request) else {
@@ -149,8 +148,7 @@ private final class HelperRequest {
             DispatchQueue.main.async { MainActor.assumeIsolated {
                 guard let self else { return }
                 guard let uuid else {
-                    self.end(.failure(Self.error(7, "Husk's JIT helper did not start. Reinstall Husk, and "
-                                                  + "keep its app extensions if your sideloader asks.")))
+                    self.end(.failure(Self.error(7, "Husk 的 JIT 助手没能启动。请重装 Husk，侧载工具询问时保留它的 App 扩展。")))
                     return
                 }
                 HuskLog.log("jit-helper", "\(self.operation): started \(identifier) as pid "

@@ -75,19 +75,19 @@ struct OnboardingView: View {
             NavigationView {
                 Form {
                     Section {
-                        SecureField("Password", text: $p12Password)
+                        SecureField("密码", text: $p12Password)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                     } footer: {
-                        Text("Enter the password for the private key. Leave it blank if no password is required.")
+                        Text("输入私钥密码。没有设密码就留空。")
                     }
                 }
-                .navigationTitle("Certificate Password")
+                .navigationTitle("证书密码")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { pickedP12 = nil } }
+                    ToolbarItem(placement: .cancellationAction) { Button("取消") { pickedP12 = nil } }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Import") {
+                        Button("导入") {
                             if let data = pickedP12 { certificate.importP12(data, password: p12Password) }
                             pickedP12 = nil
                         }
@@ -106,10 +106,10 @@ struct OnboardingView: View {
                     Button { go(back: true) } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "chevron.left").font(.system(size: 16, weight: .semibold))
-                            Text("Back")
+                            Text("返回")
                         }
                     }
-                    .accessibilityLabel("Back")
+                    .accessibilityLabel("返回")
                 }
                 Spacer()
             }
@@ -128,7 +128,7 @@ struct OnboardingView: View {
             if step != .ask {
                 VStack(spacing: 14) {
                     dots
-                    Button(step == .tour && tourPage == Self.tour.count - 1 ? "Start Using Husk" : "Continue") { next() }
+                    Button(step == .tour && tourPage == Self.tour.count - 1 ? "开始使用 Husk" : "Continue") { next() }
                         .buttonStyle(PrimaryButtonStyle())
                 }
                 .padding(.horizontal, 28)
@@ -198,16 +198,16 @@ struct OnboardingView: View {
         switch step {
         case .welcome: welcome
         case .language:
-            picker(symbol: "globe", title: "Language",
-                   subtitle: "The language Husk and the apps and games in it use, from the next time Husk opens.",
+            picker(symbol: "globe", title: "语言",
+                   subtitle: "Husk 以及其中的应用和游戏使用的语言，从下次打开 Husk 起生效。",
                    rows: Self.languages, selection: $language)
         case .region:
-            picker(symbol: "map.fill", title: "Region",
-                   subtitle: "For apps that ask for your country.",
+            picker(symbol: "map.fill", title: "地区",
+                   subtitle: "给需要选择国家的应用用。",
                    rows: Self.regions, selection: $region)
         case .timeZone:
-            picker(symbol: "clock.fill", title: "Time Zone",
-                   subtitle: "For apps that show local times.",
+            picker(symbol: "clock.fill", title: "时区",
+                   subtitle: "给显示本地时间的应用用。",
                    rows: Self.timeZones, selection: $timeZone)
         case .options: options
         case .jit: jitPage
@@ -240,12 +240,12 @@ struct OnboardingView: View {
         VStack(spacing: 18) {
             Spacer()
             HuskMark(size: 110)
-            Text("Welcome to Husk")
+            Text("欢迎使用 Husk")
                 .font(.system(size: 34, weight: .bold))
-            Text("Android and PS4 games, on your iPhone.")
+            Text("安卓与 PS4 游戏，在你的 iPhone 上运行。")
                 .font(.title3).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            Text("A few quick choices first. Everything here can be changed later in Settings.")
+            Text("先做几个简单的选择。这里所有选项以后都能在“设置”里改。")
                 .font(.callout).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 36)
@@ -259,7 +259,7 @@ struct OnboardingView: View {
         let shown = rows.filter { matches(query, $0.name, $0.id) }
         return VStack(spacing: 16) {
             header(symbol, title, subtitle)
-            SearchField(text: $query, prompt: "Search")
+            SearchField(text: $query, prompt: "搜索")
                 .padding(.horizontal, 20)
             ScrollViewReader { proxy in
                 ScrollView {
@@ -298,13 +298,13 @@ struct OnboardingView: View {
                 header("slider.horizontal.3", "Make It Yours", "All optional. You can change these any time in Settings.")
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Appearance").font(.headline)
-                    Picker("Appearance", selection: $appearance) {
+                    Text("外观").font(.headline)
+                    Picker("外观", selection: $appearance) {
                         ForEach(Theme.Appearance.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .onChange(of: appearance) { Theme.apply($0) }
-                    Text("Accent Colour").font(.headline).padding(.top, 4)
+                    Text("强调色").font(.headline).padding(.top, 4)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 12) {
                         ForEach(AppTheme.presets) { preset in
                             let selected = preset.color.themeHex == theme.accentColor.themeHex
@@ -321,18 +321,17 @@ struct OnboardingView: View {
                 .padding(16)
                 .huskCard()
 
-                choice(icon: "bolt.fill", title: "Start Android When Husk Opens",
-                       detail: "Off by default. The full Android emulator is experimental: starting it on launch can cause unwanted "
-                             + "bugs, freezes and crashes, and slows every launch. Games and apps don't need it.",
+                choice(icon: "bolt.fill", title: "打开 Husk 时启动安卓",
+                       detail: "默认关闭。完整安卓模拟器是实验性的：每次启动都拉起它，可能带来莫名的 bug、卡死和崩溃，还会拖慢每一次启动。游戏和应用并不需要它。",
                        isOn: $autoStart, caution: true)
-                choice(icon: "rectangle.landscape.rotate", title: "Landscape Android Screen",
-                       detail: "For the Android emulator: games fill a landscape screen, portrait apps get letterboxed.",
+                choice(icon: "rectangle.landscape.rotate", title: "横屏安卓界面",
+                       detail: "用于安卓模拟器：游戏铺满横屏，竖屏应用加黑边。",
                        isOn: $landscape)
-                choice(icon: "speaker.wave.2.fill", title: "Android Sound",
-                       detail: "Adds a sound device to the emulator. It can't be saved while this is on, so it boots from cold.",
+                choice(icon: "speaker.wave.2.fill", title: "安卓声音",
+                       detail: "为模拟器添加声卡设备。开启时无法保存快照，因此每次都从冷启动开始。",
                        isOn: $sound)
-                choice(icon: "externaldrive.badge.checkmark", title: "Save Android Automatically",
-                       detail: "Saves the emulator once it settles, so later starts take seconds.",
+                choice(icon: "externaldrive.badge.checkmark", title: "自动保存安卓",
+                       detail: "模拟器稳定后保存一次，之后启动只要几秒。",
                        isOn: $autoSave)
             }
             .padding(.horizontal, 20)
@@ -360,7 +359,7 @@ struct OnboardingView: View {
 
     /// What the JIT page says is already in place, if anything.
     private var jitState: String? {
-        if JITBootstrap.ready { return "JIT is on." }
+        if JITBootstrap.ready { return "JIT 已开启。" }
         if jit.method == .stikDebug { return "Husk will use StikDebug." }
         if jit.method == .trollStore { return "Husk will use TrollStore." }
         switch jit.pairingSource {
@@ -379,7 +378,7 @@ struct OnboardingView: View {
                     Label(state, systemImage: "checkmark.circle.fill")
                         .font(.callout.weight(.medium)).foregroundStyle(.green)
                 }
-                Button(jitState == nil ? "Set Up StikJIT Now" : "Change JIT Setup") { settingUpJIT = true }
+                Button(jitState == nil ? "现在配置 StikJIT" : "更改 JIT 配置") { settingUpJIT = true }
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Theme.accent)
 
@@ -388,34 +387,34 @@ struct OnboardingView: View {
                         jitless = true
                     } label: {
                         HStack {
-                            Text("Play without JIT")
+                            Text("无 JIT 游玩")
                                 .font(.body.weight(.semibold))
                             Spacer()
                             if jitless { Image(systemName: "checkmark").foregroundStyle(Theme.accent) }
                         }
                     }
                     .foregroundStyle(Theme.accent)
-                    Text("Import the certificate SideStore or AltStore installed Husk with, or a .p12.")
+                    Text("导入 SideStore 或 AltStore 安装 Husk 时用的证书，或一个 .p12。")
                         .font(.caption).foregroundStyle(.secondary)
                     if let info = certificate.info {
-                        Text("Certificate: team \(info.teamID).")
+                        Text("证书：团队 \(info.teamID)。")
                             .font(.caption).foregroundStyle(.green)
                     }
                     ForEach(SigningCertificate.Store.allCases) { store in
-                        Button("Import from \(store.title)") {
+                        Button("从 \(store.title) 导入") {
                             jitless = true
                             certificate.requestFromStore(store)
                         }
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Theme.accent)
                     }
-                    Button("Import .p12 File") {
+                    Button("导入 .p12 文件") {
                         jitless = true
                         HuskFilePicker.present(types: [.pkcs12, .data], multiple: false, asCopy: true, onPick: { urls in
                             guard let url = urls.first else { return }
                             let scoped = url.startAccessingSecurityScopedResource()
                             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                            guard let data = try? Data(contentsOf: url) else { certificate.lastError = "That file could not be read."; return }
+                            guard let data = try? Data(contentsOf: url) else { certificate.lastError = "无法读取该文件。"; return }
                             p12Password = ""
                             pickedP12 = data
                         }, onFail: { certificate.lastError = $0 })
@@ -428,7 +427,7 @@ struct OnboardingView: View {
                 }
                 .padding(.horizontal, 28)
 
-                Text("You can skip this: Husk asks again when a game needs it. JIT is in Settings › JIT & Sideload, Play without JIT is next to it.")
+                Text("这一步可以跳过：游戏需要时 Husk 会再问一次。JIT 在“设置 › JIT 与侧载”里，“无 JIT 游玩”就在旁边。")
                     .font(.footnote).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 36)
@@ -443,13 +442,13 @@ struct OnboardingView: View {
             header("map.circle.fill", "Would you like a walkthrough?", "A quick look at how Husk works: where your games are, how to add more, and where the settings live.")
             Spacer()
             VStack(spacing: 12) {
-                Button("Show Me Around") {
+                Button("带我看看") {
                     forward = true
                     tourPage = 0
                     withAnimation(.snappy) { step = .tour }
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                Button("Not Now") { finish() }
+                Button("暂不") { finish() }
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -462,22 +461,18 @@ struct OnboardingView: View {
     private struct TourCard { let symbol: String; let title: String; let text: String }
 
     private static let tour: [TourCard] = [
-        TourCard(symbol: "house.fill", title: "Home",
-                 text: "Your games on a shelf, the last one played first. Tap a game to pick it and its artwork fills the screen; tap it "
-                     + "again, or press Play, to start it. The ⋯ button has its settings and more."),
-        TourCard(symbol: "square.grid.2x2.fill", title: "Library",
-                 text: "Everything you have added, by platform. Use All, Android and PS4 to filter, search by name, and long-press any "
-                     + "game for its options. The dot shows how it runs: green plays, orange opens, red is broken."),
-        TourCard(symbol: "plus.circle.fill", title: "Adding Games",
-                 text: "Tap + to add an Android APK or bundle (.xapk, .apkm, .apks), or a PS4 game: a fake package (.pkg), a folder of "
-                     + "them, or an extracted game folder. You can also share files to Husk from Files or Safari."),
-        TourCard(symbol: "cart.fill", title: "Store",
-                 text: "Browse and download Android apps from Google Play, with a guest account or your own, and see how each runs in Husk."),
-        TourCard(symbol: "bolt.fill", title: "Settings & JIT",
-                 text: "Games need JIT, or Play without JIT with a certificate. Both are in Settings. Settings also has performance, appearance, "
-                     + "input, and the optional full Android emulator."),
-        TourCard(symbol: "questionmark.circle.fill", title: "Help",
-                 text: "Stuck? Settings › Help answers the common problems, and a game that crashes Husk leaves a report to share."),
+        TourCard(symbol: "house.fill", title: "主页",
+                 text: "你的游戏摆在一层货架上，最近玩过的排在最前。点一个游戏即选中它，封面会铺满屏幕；再点一次或按“游玩”就启动。⋯ 按钮里有它的设置和更多选项。"),
+        TourCard(symbol: "square.grid.2x2.fill", title: "资源库",
+                 text: "按平台汇总你添加的全部内容。用“全部”“安卓”“PS4”筛选，按名称搜索，长按任意游戏查看选项。圆点表示运行情况：绿色能玩，橙色能开，红色无法运行。"),
+        TourCard(symbol: "plus.circle.fill", title: "添加游戏",
+                 text: "点 + 添加安卓 APK 或应用包（.xapk、.apkm、.apks），或添加 PS4 游戏：一个伪造包（.pkg）、一个装着多个包的文件夹，或一个解压好的游戏文件夹。也可以从“文件”或 Safari 分享文件给 Husk。"),
+        TourCard(symbol: "cart.fill", title: "商店",
+                 text: "从 Google Play 浏览和下载安卓应用，可用访客账号或你自己的账号，并看到每个应用在 Husk 里的运行情况。"),
+        TourCard(symbol: "bolt.fill", title: "设置与 JIT",
+                 text: "游戏需要 JIT，或用证书走“无 JIT 游玩”。两者都在“设置”里；“设置”里还有性能、外观、操控，以及可选的完整安卓模拟器。"),
+        TourCard(symbol: "questionmark.circle.fill", title: "帮助",
+                 text: "卡住了？“设置 › 帮助”里有常见问题的答案；把 Husk 搞崩的游戏会留下一份可分享的报告。"),
     ]
 
     private func tourCard(_ card: TourCard) -> some View {

@@ -127,11 +127,7 @@ enum JITBootstrap {
             HuskLog.log("jit", "no trap servicer, but MAP_JIT executes here -- "
                              + "QEMU will map its own buffer")
         } else {
-            lastFailure = "The debugger is attached but is not answering trap "
-                        + "requests, and this device will not execute a MAP_JIT "
-                        + "mapping either, so no executable memory could be "
-                        + "claimed. This is what happens when Husk runs inside "
-                        + "another container app rather than sideloaded on its own."
+            lastFailure = "调试器已附加但不响应 trap 请求，而这台设备也不允许执行 MAP_JIT 映射，于是无法取得可执行内存。当 Husk 被装在另一个容器应用里、而不是单独侧载时，就会出现这种情况。"
         }
         HuskLog.log("jit", ok ? "JIT region secured; it will be handed to QEMU later"
                               : "JIT prewarm FAILED -- StikDebug is not servicing traps")
@@ -176,8 +172,7 @@ enum JITBootstrap {
     /// needed for anything, and leaving it attached is what froze the app.
     private static func detachIfDone() {
         guard prewarmed, !detached, !keepDebuggerAttached else { return }
-        HuskLog.log("jit", "JIT region held; detaching StikDebug so a suspended "
-                         + "debugger cannot stall the process later")
+        HuskLog.log("jit", "已占住 JIT 区域；正在断开 StikDebug，免得被系统挂起的调试器之后拖住进程")
         husk_ios_jit_detach()
         detached = true
     }
@@ -356,9 +351,7 @@ enum JITBootstrap {
                              + "\(encoded.count) chars encoded); sending inline")
             url += "&script-data=\(encoded)"
         } else {
-            HuskLog.log("jit", "WARNING: could not load husk-jit.js from the bundle. "
-                             + "Falling back to whatever script StikDebug has assigned "
-                             + "to this bundle id -- if none, JIT will not be enabled.")
+            HuskLog.log("jit", "警告：无法从应用包里载入 husk-jit.js。将退回 StikDebug 为这个 bundle id 指定的脚本——如果没有，JIT 无法开启。")
         }
 
         guard let launchURL = URL(string: url) else {

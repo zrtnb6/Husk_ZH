@@ -50,11 +50,11 @@ final class SigningCertificate: ObservableObject {
             return
         }
         if let team = Self.installedTeamID, team != opened.info.teamID {
-            lastError = "This certificate belongs to team \(opened.info.teamID), but Husk was installed with team \(team). "
-                      + "Use the certificate of the Apple ID that installed Husk."
+            lastError = "这张证书属于团队 \(opened.info.teamID)，但 Husk 是用团队 \(team) 安装的。 "
+                      + "使用安装 Husk 时所用 Apple ID 的证书。"
             return
         }
-        guard Self.store(data, opened.password) else { lastError = "The certificate could not be saved in the Keychain."; return }
+        guard Self.store(data, opened.password) else { lastError = "证书无法存入钥匙串。"; return }
         info = opened.info
         lastError = nil
         HuskLog.log("sign", "certificate imported: team \(opened.info.teamID), expires \(opened.info.expires)")
@@ -67,7 +67,7 @@ final class SigningCertificate: ObservableObject {
               let url = URL(string: "\(store.scheme)://certificate?callback_template=\(encoded)") else { return }
         HuskLog.log("sign", "asking \(store.title) for its certificate")
         UIApplication.shared.open(url) { [weak self] ok in
-            if !ok { Task { @MainActor in self?.lastError = "\(store.title) is not installed, or did not answer." } }
+            if !ok { Task { @MainActor in self?.lastError = "未安装 \(store.title)，或它没有响应。" } }
         }
     }
 
@@ -84,7 +84,7 @@ final class SigningCertificate: ObservableObject {
             return s
         }
         guard let cert = value("cert"), let data = Self.p12(fromBase64: cert), data.count > 32 else {
-            lastError = "The store's answer had no certificate in it."
+            lastError = "商店的返回里没有证书。"
             return true
         }
         var password = value("password") ?? value("pass") ?? ""

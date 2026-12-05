@@ -246,7 +246,7 @@ enum PS4Keyboard {
             $0.autocorrectionType = .no
             $0.clearButtonMode = .whileEditing
         }
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in done(ctx, nil) })
+        alert.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in done(ctx, nil) })
         alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak alert] _ in
             var text = alert?.textFields?.first?.text ?? ""
             if maxChars > 0, text.count > maxChars { text = String(text.prefix(maxChars)) }

@@ -15,16 +15,16 @@ enum WhatsNew {
     /// The version whose notes these are. A build of the same version shows nothing again.
     static let version = "3.4"
     static let items: [Item] = [
-        Item(symbol: "shippingbox.fill", title: "More Android apps",
-             detail: "Microsoft Word, Slack, Gmail, Teams, Deezer, Flipboard and Picsart get past the crashes that stopped them. React Native's new architecture and Qt 6 start, and libGDX and other OpenGL apps draw again."),
-        Item(symbol: "paintbrush.fill", title: "Looks better",
-             detail: "Rounded buttons are proper pills, and toolbars, window backgrounds and more color formats behave as they do on a phone."),
-        Item(symbol: "memorychip", title: "Less \"out of memory\"",
-             detail: "Fewer thread and address space crashes on sideloaded installs, and Unity games keep their frame rate up. Settings > Performance shows whether Increased Memory Limit and Extended Address Space are on."),
-        Item(symbol: "globe", title: "Japanese",
-             detail: "Husk is now in Japanese too, thanks to Yuki-1018."),
-        Item(symbol: "wrench.and.screwdriver.fill", title: "Fixes",
-             detail: "Importing a .p12, or launching with one saved, no longer crashes on iOS 27. Remove and Uninstall open next to their buttons on iPad, and Winlator's Settings no longer crashes."),
+        Item(symbol: "shippingbox.fill", title: "更多安卓应用",
+             detail: "Microsoft Word、Slack、Gmail、Teams、Deezer、Flipboard 和 Picsart 越过了原先卡住它们的崩溃。React Native 新架构和 Qt 6 能启动了，libGDX 等 OpenGL 应用也恢复绘制。"),
+        Item(symbol: "paintbrush.fill", title: "更好看",
+             detail: "圆角按钮变成标准的胶囊形，工具栏、窗口背景和更多色彩格式的表现也和手机上一致了。"),
+        Item(symbol: "memorychip", title: "更少“内存不足”",
+             detail: "侧载安装时线程与地址空间崩溃更少，Unity 游戏也能稳住帧率。“设置 > 性能”里能看到“提高内存上限”和“扩展地址空间”是否已开启。"),
+        Item(symbol: "globe", title: "日语",
+             detail: "感谢 Yuki-1018，Husk 现在也有日语了。"),
+        Item(symbol: "wrench.and.screwdriver.fill", title: "修复",
+             detail: "在 iOS 27 上导入 .p12 或带着已保存的 .p12 启动不再崩溃；iPad 上“移除”和“卸载”会紧挨着按钮打开；Winlator 的设置页也不再崩溃。"),
     ]
 
     private static let seenKey = "husk.whatsNew.seen"
@@ -48,7 +48,7 @@ struct WhatsNewSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("What's New in Husk \(WhatsNew.version)").font(.largeTitle.weight(.bold))
+                        Text("Husk \(WhatsNew.version) 的新变化").font(.largeTitle.weight(.bold))
                     }
                     .padding(.top, 36)
                     ForEach(WhatsNew.items) { item in
@@ -69,7 +69,7 @@ struct WhatsNewSheet: View {
                 .padding(.bottom, 20)
             }
             Button(action: done) {
-                Text("Continue").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 8)
+                Text("继续").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 8)
             }
             .buttonStyle(.borderedProminent)
             .padding(.horizontal, 28)

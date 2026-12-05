@@ -36,7 +36,7 @@ struct PlayAppDetailSheet: View {
             .navigationTitle(app.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("完成") { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
                     HuskShareLink(item: playURL, subject: Text(app.title), message: nil) { Image(systemName: "square.and.arrow.up") }
                 }
@@ -99,10 +99,10 @@ struct PlayAppDetailSheet: View {
             if downloading {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(progress.map { "Downloading… \(Int($0 * 100))%" } ?? "Downloading…")
+                        Text(progress.map { "Downloading… \(Int($0 * 100))%" } ?? "正在下载…")
                             .font(.system(size: 14, weight: .semibold)).foregroundStyle(Console.text)
                         Spacer()
-                        Button("Cancel", role: .destructive) { manager.cancelDownload(app.id) }
+                        Button("取消", role: .destructive) { manager.cancelDownload(app.id) }
                             .font(.system(size: 14, weight: .semibold))
                     }
                     if let progress { ProgressView(value: progress).tint(Theme.accent) } else { ProgressView().frame(maxWidth: .infinity) }
@@ -114,7 +114,7 @@ struct PlayAppDetailSheet: View {
                     manager.downloadAndInstall(app: app)
                     dismiss()
                 } label: {
-                    Text(app.isFree ? "Install" : app.formattedPrice)
+                    Text(app.isFree ? "安装" : app.formattedPrice)
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
@@ -363,7 +363,7 @@ private struct ExpandableText: View {
                 .lineLimit(expanded ? nil : lines)
                 .fixedSize(horizontal: false, vertical: true)
             if long {
-                Button(expanded ? "Less" : "More") { withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() } }
+                Button(expanded ? "收起" : "More") { withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() } }
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.accent)
             }

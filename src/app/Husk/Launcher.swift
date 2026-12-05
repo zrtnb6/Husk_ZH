@@ -224,7 +224,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     topBar
-                    SearchField(text: $query, prompt: "Search your games…")
+                    SearchField(text: $query, prompt: "搜索你的游戏…")
                     notices
                     let items = self.items
                     if items.isEmpty {
@@ -235,12 +235,12 @@ struct HomeView: View {
                             RecentlyPlayedCard(item: recent) { Launcher.play(recent) { router.home.append($0) } }
                         }
                         HStack(alignment: .firstTextBaseline) {
-                            Text(query.isEmpty ? "Your Games" : "Results")
+                            Text(query.isEmpty ? "你的游戏" : "Results")
                                 .font(.system(size: 20, weight: .bold))
                                 .foregroundStyle(Console.text)
                             Spacer()
                             if query.isEmpty, items.count > 6 {
-                                Button("See All") { router.tab = .library }
+                                Button("查看全部") { router.tab = .library }
                                     .font(.system(size: 14, weight: .semibold))
                                     .foregroundStyle(Theme.accent)
                             }
@@ -289,7 +289,7 @@ struct HomeView: View {
                     .frame(width: 36, height: 36)
                     .background(Console.raised, in: Circle())
             }
-            .accessibilityLabel("Add a game or app")
+            .accessibilityLabel("添加游戏或应用")
             HomeAvatar()
         }
         .frame(height: 48)
@@ -308,7 +308,7 @@ struct HomeView: View {
     }
 }
 
-/// The game played last, as a wide card: its picture, its name, "Recently Played" and a round Play button.
+/// The game played last, as a wide card: its picture, its name, "最近游玩" and a round Play button.
 private struct RecentlyPlayedCard: View {
     let item: LibraryItem
     let play: () -> Void
@@ -327,7 +327,7 @@ private struct RecentlyPlayedCard: View {
                             .foregroundStyle(.white)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
-                        Text(item.lastUsed == nil ? "Recently Added" : "Recently Played")
+                        Text(item.lastUsed == nil ? "最近添加" : "最近游玩")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.9))
                             .padding(.horizontal, 8).frame(height: 22)
@@ -523,7 +523,7 @@ private struct HomeMoreButton: View {
                 .frame(width: 52, height: 52)
                 .background(Console.raised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .accessibilityLabel("More for \(item.title)")
+        .accessibilityLabel("\(item.title) 的更多选项")
         .removeItemDialog(item, isPresented: $confirmRemove)
     }
 }
@@ -538,18 +538,18 @@ private struct HomeAvatar: View {
         Menu {
             Button { router.showProfile = true } label: {
                 if let u = account.user, account.signedIn { Label(u.displayName, systemImage: "person.crop.circle") }
-                else { Label("Sign In", systemImage: "person.crop.circle.badge.plus") }
+                else { Label("登录", systemImage: "person.crop.circle.badge.plus") }
             }
             Divider()
-            Button { router.showImport = true } label: { Label("Import APK", systemImage: "square.and.arrow.down") }
-            Button { router.showDownloads = true } label: { Label("Downloads", systemImage: "arrow.down.circle") }
-            Button { router.showFiles = true } label: { Label("Files", systemImage: "folder") }
+            Button { router.showImport = true } label: { Label("导入 APK", systemImage: "square.and.arrow.down") }
+            Button { router.showDownloads = true } label: { Label("下载", systemImage: "arrow.down.circle") }
+            Button { router.showFiles = true } label: { Label("文件", systemImage: "folder") }
             Divider()
             Button { JITNotice.toggle(jit) } label: {
-                Label(Launcher.jitOn ? "JIT On (\(JITNotice.via(jit)))" : "Turn On JIT", systemImage: "bolt.fill")
+                Label(Launcher.jitOn ? "JIT 已开（\(JITNotice.via(jit))）" : "开启 JIT", systemImage: "bolt.fill")
             }
             .disabled(jit.busy)
-            Button { router.tab = .settings } label: { Label("Settings", systemImage: "gearshape") }
+            Button { router.tab = .settings } label: { Label("设置", systemImage: "gearshape") }
         } label: {
             ZStack(alignment: .topTrailing) {
                 AccountAvatar(size: 36)
@@ -560,8 +560,8 @@ private struct HomeAvatar: View {
                     .offset(x: 1, y: -1)
             }
         }
-        .accessibilityLabel("Menu")
-        .accessibilityValue(Launcher.jitOn ? "JIT on" : "JIT off")
+        .accessibilityLabel("菜单")
+        .accessibilityValue(Launcher.jitOn ? "JIT 已开" : "JIT 已关")
     }
 }
 
@@ -588,10 +588,10 @@ private struct JITNotice: View {
                     Image(systemName: "bolt.fill")
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(.orange)
-                    Text("JIT is off").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                    Text("JIT 已关闭").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
                     Spacer(minLength: 0)
                     if jit.busy { ProgressView() } else {
-                        Text("Turn On")
+                        Text("开启")
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(.black)
                             .padding(.horizontal, 12).frame(height: 28)
@@ -605,7 +605,7 @@ private struct JITNotice: View {
             .buttonStyle(CardButtonStyle())
             .disabled(jit.busy)
             Button { router.tab = .settings } label: {
-                Text("Play without JIT")
+                Text("无 JIT 游玩")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -674,17 +674,15 @@ private struct WelcomeCard: View {
                 .frame(width: 60, height: 60)
                 .background(Console.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             VStack(alignment: .leading, spacing: 6) {
-                Text("Add your first game")
+                Text("添加你的第一个游戏")
                     .font(.system(size: 26, weight: .heavy))
                     .foregroundStyle(Console.text)
-                Text("Pick an APK or a bundle (.xapk, .apkm, .apks), or share one to Husk from Files or Safari. Games run "
-                   + "straight on your iPhone. Other apps run inside Android. PS4 games are extracted folders put in "
-                   + "Husk's PS4 Games folder.")
+                Text("选一个 APK 或应用包（.xapk、.apkm、.apks），也可以从“文件”或 Safari 分享给 Husk。游戏直接跑在你的 iPhone 上，其他应用跑在安卓里。PS4 游戏是解压后的文件夹，放进 Husk 的 PS4 Games 文件夹即可。")
                     .font(.subheadline)
                     .foregroundStyle(Console.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button { router.addSomething() } label: { Text("Add a Game or App") }
+            Button { router.addSomething() } label: { Text("添加游戏或应用") }
                 .buttonStyle(ConsolePlayButtonStyle())
         }
         .padding(20)
@@ -772,7 +770,7 @@ struct AndroidMark: View {
 /// "Opens inside Android".
 struct AndroidBadge: View {
     var body: some View {
-        Text("ANDROID")
+        Text("安卓")
             .font(.system(size: 8, weight: .heavy, design: .rounded))
             .tracking(0.4)
             .foregroundStyle(Color(red: 0.03, green: 0.13, blue: 0.06))
@@ -804,14 +802,14 @@ struct LibraryScreen: View {
         NavigationStack(path: $router.library) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    SearchField(text: $query, prompt: "Search your games…")
+                    SearchField(text: $query, prompt: "搜索你的游戏…")
                     HStack(spacing: 8) {
                         ForEach(LibraryPill.allCases) { p in
                             ConsoleChip(title: p.title, selected: pill == p) { withAnimation(.easeOut(duration: 0.18)) { pill = p } }
                         }
                         Spacer(minLength: 0)
                         Menu {
-                            Picker("View", selection: $iconSize) {
+                            Picker("查看", selection: $iconSize) {
                                 ForEach(LibraryIconSize.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
                             }
                         } label: {
@@ -820,7 +818,7 @@ struct LibraryScreen: View {
                                 .foregroundStyle(Console.textDim)
                                 .frame(width: 36, height: 36)
                         }
-                        .accessibilityLabel("View")
+                        .accessibilityLabel("查看")
                     }
                     if let busy = store.busy { BusyStrip(text: busy) }
                     if let busy = host.busy { BusyStrip(text: busy) }
@@ -851,12 +849,12 @@ struct LibraryScreen: View {
             .huskHideScrollIndicators()
             .huskDismissKeyboardOnScroll()
             .background(Console.page.ignoresSafeArea())
-            .navigationTitle("Library")
+            .navigationTitle("资源库")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button { router.addSomething() } label: { Image(systemName: "plus") }
-                        .accessibilityLabel("Add a Game or App")
+                        .accessibilityLabel("添加游戏或应用")
                 }
             }
             .libraryDestinations()
@@ -949,7 +947,7 @@ private struct LibraryRow: View {
                     .frame(width: 36, height: 36)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("More for \(item.title)")
+            .accessibilityLabel("\(item.title) 的更多选项")
         }
         .padding(.vertical, 8)
         .contentShape(Rectangle())
@@ -1044,19 +1042,19 @@ struct LibraryItemActions: View {
 
     var body: some View {
         Button { Launcher.play(item, push: push) } label: {
-            Label(item.isGame ? "Play" : "Open", systemImage: item.isGame ? "play.fill" : "arrow.up.forward.app")
+            Label(item.isGame ? "游玩" : "Open", systemImage: item.isGame ? "play.fill" : "arrow.up.forward.app")
         }
         if showsDetails, !item.runsInAndroid {
-            Button { push(item.route) } label: { Label("Details", systemImage: "info.circle") }
+            Button { push(item.route) } label: { Label("详情", systemImage: "info.circle") }
         }
         if case .game(let g) = item {
-            Button { push(.gameSettings(g.id)) } label: { Label("Settings", systemImage: "slider.horizontal.3") }
+            Button { push(.gameSettings(g.id)) } label: { Label("设置", systemImage: "slider.horizontal.3") }
             Divider()
-            Button(role: .destructive) { askRemove() } label: { Label("Remove", systemImage: "trash") }
+            Button(role: .destructive) { askRemove() } label: { Label("移除", systemImage: "trash") }
         } else if case .app(let p) = item, AndroidHost.shared.isReady {
             Divider()
-            Button(role: .destructive) { askRemove() } label: { Label("Uninstall", systemImage: "trash") }
-                .accessibilityHint("Removes \(p.label) from Android")
+            Button(role: .destructive) { askRemove() } label: { Label("卸载", systemImage: "trash") }
+                .accessibilityHint("从安卓中移除 \(p.label)")
         }
     }
 }
@@ -1167,14 +1165,14 @@ struct SearchField: View {
                         Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Clear")
+                    .accessibilityLabel("清除")
                 }
             }
             .padding(.horizontal, 10)
             .frame(height: 38)
             .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             if focused {
-                Button("Cancel") { text = ""; focused = false }
+                Button("取消") { text = ""; focused = false }
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
@@ -1188,8 +1186,8 @@ struct NoResults: View {
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: "magnifyingglass").font(.system(size: 28, weight: .light)).foregroundStyle(.secondary)
-            Text("No Results").font(.headline)
-            Text("Nothing here is called “\(query)”.").font(.subheadline).foregroundStyle(.secondary)
+            Text("没有结果").font(.headline)
+            Text("这里没有叫“\(query)”的东西。").font(.subheadline).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 48)
@@ -1235,6 +1233,6 @@ private struct LibraryRouteView: View {
 
 private struct GoneView: View {
     var body: some View {
-        Text("This was removed.").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+        Text("这一项已被移除。").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

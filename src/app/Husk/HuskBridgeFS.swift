@@ -157,7 +157,7 @@ final class HuskBridgeFS: ObservableObject {
                                + "(\((try? FileManager.default.attributesOfItem(atPath: dest.path)[.size] as? NSNumber)??.intValue ?? 0) bytes)")
         } catch {
             HuskLog.log("bridge", "FAILED to queue \(name): \(error.localizedDescription)")
-            lastAgentMessage = "Could not add \(name): \(error.localizedDescription)"
+            lastAgentMessage = "无法添加 \(name)：\(error.localizedDescription)"
         }
     }
 
@@ -884,7 +884,7 @@ final class AndroidHost: ObservableObject {
     }
 
     @Published private(set) var isReady = false
-    @Published private(set) var status = "Starting Android…"
+    @Published private(set) var status = "正在启动安卓…"
     @Published private(set) var packages: [Package] = AndroidHost.loadCatalogue()
     @Published private(set) var busy: String?
     /// What just finished. Progress lives in `busy`; this is the sentence after.
@@ -908,7 +908,7 @@ final class AndroidHost: ObservableObject {
     func waitForReady() {
         guard !polling, !isReady else { return }
         polling = true
-        status = "Starting Android…"
+        status = "正在启动安卓…"
         Task.detached { [weak self] in
             var attempt = 0
             while true {
@@ -929,7 +929,7 @@ final class AndroidHost: ObservableObject {
                     if booted == "1" {
                         await MainActor.run {
                             self?.isReady = true
-                            self?.status = "Android is ready"
+                            self?.status = "安卓已就绪"
                             self?.polling = false
                         }
                         HuskLog.log("bridge", "guest is ready after \(attempt) attempts")
@@ -943,11 +943,11 @@ final class AndroidHost: ObservableObject {
                         await MainActor.run { self?.dumpDiagnostics() }
                         return
                     }
-                    await MainActor.run { self?.status = "Android is booting…" }
+                    await MainActor.run { self?.status = "安卓正在启动…" }
                 } catch {
                     GuestBridge.shared.disconnect()
                     await MainActor.run {
-                        self?.status = attempt < 4 ? "Starting Android…"
+                        self?.status = attempt < 4 ? "正在启动安卓…"
                                                    : "Waiting for Android (\(attempt * 3)s)…"
                     }
                 }
@@ -1462,7 +1462,7 @@ final class AndroidHost: ObservableObject {
     /// route in at all. Same transfer as an install, minus pm.
     func sendFiles(_ files: [URL], to directory: String = "/sdcard/Download") {
         guard !files.isEmpty else { return }
-        busy = "Sending \(files.count == 1 ? files[0].lastPathComponent : "\(files.count) files")…"
+        busy = "正在发送 \(files.count == 1 ? files[0].lastPathComponent : "\(files.count) files")…"
         Task.detached { [weak self] in
             var sent = 0
             for file in files {
@@ -1501,7 +1501,7 @@ final class AndroidHost: ObservableObject {
                     sent += 1
                 } catch {
                     await MainActor.run {
-                        self?.busy = "Could not send \(name): \(error.localizedDescription)"
+                        self?.busy = "无法发送 \(name)：\(error.localizedDescription)"
                     }
                     try? await Task.sleep(nanoseconds: 4_000_000_000)
                     await MainActor.run { self?.busy = nil }
@@ -1539,7 +1539,7 @@ final class AndroidHost: ObservableObject {
             await self?.refreshPackages()
             await MainActor.run {
                 self?.busy = nil
-                self?.say(ok ? "APK installed" : "Install failed",
+                self?.say(ok ? "APK 已安装" : "安装失败",
                           ok ? "\(name) is ready to launch."
                              : String(out.prefix(120))
                                  .trimmingCharacters(in: .whitespacesAndNewlines),
@@ -1620,15 +1620,13 @@ final class AndroidHost: ObservableObject {
                     _ = try? GuestBridge.shared.shell("input keyevent KEYCODE_WAKEUP")
                     Thread.sleep(forTimeInterval: 1.5)
                     if case .locked = AndroidHost.guestState() {
-                        throw BridgeError.io("Android is locked. Open the Android "
-                                           + "screen, unlock it, and try again.")
+                        throw BridgeError.io("安卓已锁定。请打开安卓界面解锁后再试。")
                     }
                 case .locked:
-                    throw BridgeError.io("Android is locked. Open the Android "
-                                       + "screen, unlock it, and try again.")
+                    throw BridgeError.io("安卓已锁定。请打开安卓界面解锁后再试。")
                 case .unreachable(let why):
                     throw BridgeError.io("\(why). Open the Android screen and "
-                                       + "check it is running, then try again.")
+                                       + "确认它正在运行，然后重试。")
                 case .ready:
                     break
                 }
@@ -1715,7 +1713,7 @@ final class AndroidHost: ObservableObject {
                         // install was already lost, which is worse than saying
                         // nothing -- it is a true-sounding statement that is no
                         // longer true.
-                        self?.busy = "Saving Android — the screen will freeze briefly"
+                        self?.busy = "正在保存安卓——画面会短暂卡住"
                         QemuRunner.shared.saveState(reason: "installed \(name)") { saved in
                             self?.busy = nil
                             if saved {
@@ -1732,7 +1730,7 @@ final class AndroidHost: ObservableObject {
                 } else {
                     await MainActor.run {
                         self?.busy = nil
-                        self?.say("Install failed",
+                        self?.say("安装失败",
                                   String(out.prefix(120)).trimmingCharacters(
                                       in: .whitespacesAndNewlines),
                                   good: false)
@@ -1740,7 +1738,7 @@ final class AndroidHost: ObservableObject {
                 }
             } catch {
                 HuskLog.log("bridge", "install failed: \(error.localizedDescription)")
-                await MainActor.run { self?.busy = "Install failed: \(error.localizedDescription)" }
+                await MainActor.run { self?.busy = "安装失败：\(error.localizedDescription)" }
                 Task { try? await Task.sleep(nanoseconds: 5_000_000_000)
                        await MainActor.run { self?.busy = nil } }
             }
